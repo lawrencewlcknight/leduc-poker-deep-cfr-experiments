@@ -159,7 +159,8 @@ The repository is organised so that each experiment can be run independently whi
 │       │   ├── run.py
 │       │   ├── cloud.py
 │       │   └── README.md
-│       └── deep_cfr_paper_fhp_36h/                   # Experiment 31
+│       ├── deep_cfr_paper_fhp_36h/                   # Experiment 31
+│       └── single_deep_cfr_steinberger_reference/    # Experiment 32
 │           ├── config.py
 │           ├── run.py
 │           └── README.md
@@ -479,6 +480,23 @@ unspecified author settings, including the average-policy fitting budget.
 **Question:** how does conventional Deep CFR perform on Leduc when supplied
 with the published FHP network and training budget, before the smaller-network
 and other adaptations studied elsewhere in this repository?
+
+### 32. Steinberger SD-CFR Leduc reference in OpenSpiel
+
+[`experiments/leduc_poker/single_deep_cfr_steinberger_reference/`](experiments/leduc_poker/single_deep_cfr_steinberger_reference/README.md)
+
+Ports the released author's Leduc learner and observation representation to
+OpenSpiel: the 64-feature duelling network, 1,500 traversals per player,
+750 updates with batch size 2,048, raw scaled regret targets, one-million-row
+replay per player, and all historical networks with linear trajectory weights.
+The five seeds match Experiments 28–30. Each seed trains for 36 active hours,
+matching the recent Deep CFR reference experiment. This is our study budget,
+not an author-specified duration. Exact exploitability and portable policies
+are recorded every 30 active minutes and at node milestones; full resumable
+checkpoints are saved every two active hours and at the endpoint.
+
+**Question:** how does the released SD-CFR learner perform under its own Leduc
+configuration when only the game engine and execution infrastructure are ported?
 
 ## Setup
 
