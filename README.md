@@ -154,10 +154,14 @@ The repository is organised so that each experiment can be run independently whi
 │           ├── run.py
 │           ├── cloud.py
 │           └── README.md
-│       └── single_deep_cfr_paper_aligned_36h_trajectory/ # Experiment 30
+│       ├── single_deep_cfr_paper_aligned_36h_trajectory/ # Experiment 30
+│       │   ├── config.py
+│       │   ├── run.py
+│       │   ├── cloud.py
+│       │   └── README.md
+│       └── deep_cfr_paper_fhp_36h/                   # Experiment 31
 │           ├── config.py
 │           ├── run.py
-│           ├── cloud.py
 │           └── README.md
 ├── tests/                                            # pytest suite
 ├── docs/
@@ -458,6 +462,23 @@ evaluation pipeline as Experiment 29.
 **Question:** does the more paper-aligned data and fitting budget improve the
 long-horizon exploitability, stability, and compute-normalised convergence of
 the selected SD-CFR candidate?
+
+### 31. Published FHP Deep CFR configuration applied to Leduc
+
+[`experiments/leduc_poker/deep_cfr_paper_fhp_36h/`](experiments/leduc_poker/deep_cfr_paper_fhp_36h/README.md)
+
+Transfers the original Deep CFR paper's FHP configuration to Leduc: the printed
+card/betting network topology at width 256, 10,000 traversals per player,
+fresh advantage networks and Adam state, 4,000 fitting updates with batch size
+10,000, and separate 40-million-record reservoirs. One seed initially trains
+for 36 active hours. Exact exploitability, portable policy tables and compatible
+snapshots are recorded through time and at node milestones; full learner
+checkpoints allow later continuation. The README identifies adaptations and
+unspecified author settings, including the average-policy fitting budget.
+
+**Question:** how does conventional Deep CFR perform on Leduc when supplied
+with the published FHP network and training budget, before the smaller-network
+and other adaptations studied elsewhere in this repository?
 
 ## Setup
 

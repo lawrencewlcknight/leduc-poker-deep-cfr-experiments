@@ -237,6 +237,32 @@ class LoadedPolicy(osp_policy.Policy):
                 f"Snapshot file {self._path} does not contain 'policy_state_dict'."
             )
 
+        # Experiment 31 uses the printed paper's structured card/bet network.
+        # Select it by an explicit format tag; legacy MLP loading is unchanged.
+        if ckpt.get("type") == "deep_cfr_paper_fhp_policy_snapshot":
+            from .paper_fhp import PaperFHPNetwork, PaperFHPPolicy
+
+            if ckpt.get("version") != 1 or ckpt.get("game") != "leduc_poker":
+                raise ValueError("Unsupported paper-FHP snapshot version or game")
+            import pyspiel
+
+            if str(game) != str(pyspiel.load_game("leduc_poker")):
+                raise ValueError("Paper-FHP snapshots require the default Leduc game")
+            self._policy_network = PaperFHPNetwork(ckpt["solver_config"])
+            self._policy_network.load_state_dict(ckpt["policy_state_dict"], strict=True)
+            self._policy_network.eval()
+            self._paper_policy = PaperFHPPolicy(self._policy_network, game=game)
+            self._num_actions = game.num_distinct_actions()
+            self._meta = {
+                "version": 1, "type": ckpt["type"],
+                "experiment_name": ckpt.get("experiment_name", ""),
+                "seed": ckpt.get("seed"),
+                "checkpoint_iteration": ckpt.get("checkpoint_iteration"),
+                "game": ckpt["game"], "solver_config": dict(ckpt["solver_config"]),
+                "path": str(self._path),
+            }
+            return
+
         state_dict = ckpt["policy_state_dict"]
         try:
             input_size, hidden_sizes, output_size = (
@@ -301,6 +327,8 @@ class LoadedPolicy(osp_policy.Policy):
         return None if value is None else str(value)
 
     def action_probabilities(self, state, player_id=None) -> Dict[int, float]:
+        if hasattr(self, "_paper_policy"):
+            return self._paper_policy.action_probabilities(state, player_id)
         cur_player = state.current_player() if player_id is None else player_id
         legal_actions = state.legal_actions(cur_player)
         if not legal_actions:
