@@ -159,6 +159,41 @@ and report different training, evaluation, tuning and total-cost budgets.
 
 ## Cloud preparation
 
+The launch wrapper defaults to project `praxis-citron-391817`, region
+`us-central1`, output bucket `gs://praxis-citron-391817-leduc-poker-results`,
+and service account `leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com`.
+VM placement is explicitly restricted to the selected region. The existing
+output bucket is in `europe-west1`; selecting `us-central1` moves compute only.
+Environment variables can override these defaults. When selecting another
+project, supply its service account explicitly.
+
+From the repository root, configure a fresh production run. Explicit settings
+avoid inheriting an older project's environment or a pilot iteration limit:
+
+```bash
+export PROJECT_ID="praxis-citron-391817"
+export REGION="us-central1"
+export BUCKET="gs://praxis-citron-391817-leduc-poker-results"
+export SA_EMAIL="leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+export RUN_ID="exp32-reference-$(date -u '+%Y%m%d-%H%M%S')"
+export REPO_REF="$(git rev-parse HEAD)"  # Must already be pushed.
+export SEEDS="1234,2025,31415,27182,16180"
+export PARALLELISM=5 TRAINING_HOURS=36 MAX_WALL_HOURS=96
+unset MAX_ITERATIONS ITERATIONS JOB_ID JOB_JSON
+./gcp/run_single_deep_cfr_steinberger_reference.sh dry-run
+
+# Submit the five-seed production job, then inspect its status.
+./gcp/run_single_deep_cfr_steinberger_reference.sh run
+./gcp/run_single_deep_cfr_steinberger_reference.sh status
+```
+
+The new project's service accounts and permissions were provisioned separately.
+The rerunnable setup and reviewed account inventory are versioned under
+`gcp/cloud_setup/`. Run `python3 gcp/cloud_setup/setup_experiment_accounts.py
+--verify` to inspect the live configuration. With no flags the script prints
+its plan; `--apply` creates missing accounts and adds the specified grants.
+It does not submit experiments or create service-account keys.
+
 The job builder generates JSON and never submits a job. Its defaults are five
 independent standard-provisioned `n2-standard-8` VMs (one per seed), each with
 eight vCPUs, 32 GB RAM, a 200 GB balanced boot disk, and **one** PyTorch thread.
@@ -168,8 +203,9 @@ speedup. This is an initial resource choice pending a target-VM timing pilot.
 ```bash
 python gcp/single_deep_cfr_steinberger_reference_batch.py \
   --output /tmp/exp32_train.json --repo-ref FULL_PUSHED_COMMIT_SHA \
-  --run-id exp32-reference --bucket-root gs://YOUR_BUCKET/experiments \
-  --service-account YOUR_BATCH_SERVICE_ACCOUNT
+  --run-id exp32-reference --region us-central1 \
+  --bucket-root gs://praxis-citron-391817-leduc-poker-results \
+  --service-account leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com
 ```
 
 A full 40-character pushed source SHA is required. `--parallelism` limits

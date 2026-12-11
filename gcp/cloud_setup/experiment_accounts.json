@@ -1,0 +1,352 @@
+{
+  "project": "praxis-citron-391817",
+  "project_number": "494844078624",
+  "region": "us-central1",
+  "source_project": "clever-overview-399515",
+  "accounts": [
+    {
+      "id": "leduc-experiment-runner",
+      "display_name": "Leduc poker experiment runner"
+    },
+    {
+      "id": "kuhn-dream-runner",
+      "display_name": "Kuhn poker DREAM experiment runner"
+    },
+    {
+      "id": "kuhn-head-to-head-runner",
+      "display_name": "Kuhn poker head-to-head experiment runner"
+    },
+    {
+      "id": "leduc-escher-arch-runner",
+      "display_name": "Leduc poker ESCHER arch experiment runner"
+    },
+    {
+      "id": "kuhn-escher-runner",
+      "display_name": "Kuhn poker ESCHER experiment runner"
+    },
+    {
+      "id": "leduc-escher-runner",
+      "display_name": "Leduc poker ESCHER experiment runner"
+    },
+    {
+      "id": "kuhn-experiment-runner",
+      "display_name": "Kuhn poker experiment runner"
+    },
+    {
+      "id": "leduc-dream-runner",
+      "display_name": "Leduc poker DREAM experiment runner"
+    },
+    {
+      "id": "fhp-deep-cfr-runner",
+      "display_name": "FHP Deep CFR Batch runner"
+    },
+    {
+      "id": "fhp-escher-runner",
+      "display_name": "FHP ESCHER experiment runner"
+    },
+    {
+      "id": "fhp-vr-deep-runner",
+      "display_name": "FHP VR-Deep experiment runner"
+    }
+  ],
+  "apis": [
+    "batch.googleapis.com",
+    "compute.googleapis.com",
+    "iam.googleapis.com",
+    "logging.googleapis.com",
+    "storage.googleapis.com"
+  ],
+  "project_grants": [
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:fhp-deep-cfr-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:fhp-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:fhp-vr-deep-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:kuhn-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:kuhn-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:kuhn-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:kuhn-head-to-head-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:leduc-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:leduc-escher-arch-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:leduc-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.agentReporter",
+      "member": "serviceAccount:leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.jobsEditor",
+      "member": "serviceAccount:fhp-deep-cfr-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.jobsEditor",
+      "member": "serviceAccount:fhp-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.jobsEditor",
+      "member": "serviceAccount:fhp-vr-deep-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.jobsEditor",
+      "member": "serviceAccount:leduc-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.jobsEditor",
+      "member": "serviceAccount:leduc-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/batch.jobsEditor",
+      "member": "serviceAccount:leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:fhp-deep-cfr-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:fhp-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:fhp-vr-deep-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:kuhn-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:kuhn-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:kuhn-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:kuhn-head-to-head-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:leduc-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:leduc-escher-arch-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:leduc-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "role": "roles/logging.logWriter",
+      "member": "serviceAccount:leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    }
+  ],
+  "bucket_grants": [
+    {
+      "bucket": "praxis-citron-391817-fhp-deep-cfr-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:fhp-deep-cfr-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-fhp-deep-cfr-results",
+      "role": "roles/storage.objectViewer",
+      "member": "serviceAccount:fhp-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-fhp-deep-cfr-results",
+      "role": "roles/storage.objectViewer",
+      "member": "serviceAccount:fhp-vr-deep-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-fhp-escher-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:fhp-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-fhp-escher-results",
+      "role": "roles/storage.objectViewer",
+      "member": "serviceAccount:fhp-deep-cfr-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-fhp-escher-results",
+      "role": "roles/storage.objectViewer",
+      "member": "serviceAccount:fhp-vr-deep-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-fhp-vr-deep-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:fhp-vr-deep-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-fhp-vr-deep-results",
+      "role": "roles/storage.objectViewer",
+      "member": "serviceAccount:fhp-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-kuhn-head-to-head-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:kuhn-head-to-head-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-kuhn-poker-dream-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:kuhn-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-kuhn-poker-escher-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:kuhn-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-kuhn-poker-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:kuhn-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-leduc-poker-dream-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:leduc-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-leduc-poker-escher-architecture-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:leduc-escher-arch-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-leduc-poker-escher-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:leduc-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-leduc-poker-escher-results",
+      "role": "roles/storage.objectViewer",
+      "member": "serviceAccount:leduc-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-leduc-poker-results",
+      "role": "roles/storage.objectAdmin",
+      "member": "serviceAccount:leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "bucket": "praxis-citron-391817-leduc-poker-results",
+      "role": "roles/storage.objectViewer",
+      "member": "serviceAccount:leduc-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    }
+  ],
+  "account_grants": [
+    {
+      "account": "leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "serviceAccount:leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "account": "leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "kuhn-dream-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "kuhn-head-to-head-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "leduc-escher-arch-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "kuhn-escher-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "leduc-escher-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "serviceAccount:leduc-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "account": "leduc-escher-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "kuhn-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "leduc-dream-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "serviceAccount:leduc-dream-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "account": "leduc-dream-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "fhp-deep-cfr-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "serviceAccount:fhp-deep-cfr-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "account": "fhp-deep-cfr-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "fhp-escher-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "serviceAccount:fhp-escher-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "account": "fhp-escher-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    },
+    {
+      "account": "fhp-vr-deep-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "serviceAccount:fhp-vr-deep-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    },
+    {
+      "account": "fhp-vr-deep-runner@praxis-citron-391817.iam.gserviceaccount.com",
+      "role": "roles/iam.serviceAccountUser",
+      "member": "user:lawrencewlcknight@gmail.com"
+    }
+  ]
+}

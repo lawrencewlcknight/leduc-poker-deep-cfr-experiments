@@ -182,6 +182,7 @@ def build_job(args) -> dict:
             "taskCountPerNode": 1,
         }],
         "allocationPolicy": {
+            "location": {"allowedLocations": [f"regions/{args.region}"]},
             "serviceAccount": {"email": args.service_account},
             "instances": [{"policy": {
                 "machineType": "n2-standard-8",
@@ -201,6 +202,7 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument("--repo-ref", required=True, help="Full committed and pushed 40-character SHA")
     parser.add_argument("--repo-url", default=REPO_URL)
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--region", default="us-central1", help="Region for Batch VM placement")
     parser.add_argument("--bucket-root", required=True)
     parser.add_argument("--service-account", required=True)
     parser.add_argument("--seeds", type=parse_seeds, default=(1234, 2025, 31415, 27182, 16180))

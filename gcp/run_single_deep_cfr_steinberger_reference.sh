@@ -14,8 +14,8 @@ fi
 case "$ACTION" in dry-run|run|resume|smoke-cloud|status) ;; *)
   echo "Usage: $0 [dry-run|run|resume|smoke-local|smoke-cloud|status]" >&2; exit 2 ;;
 esac
-: "${PROJECT_ID:?Set PROJECT_ID}"
-: "${REGION:?Set REGION}"
+PROJECT_ID="${PROJECT_ID:-praxis-citron-391817}"
+REGION="${REGION:-us-central1}"
 : "${RUN_ID:?Set RUN_ID to a unique Batch-compatible experiment name}"
 if [[ ! "$RUN_ID" =~ ^[a-z][a-z0-9-]{0,45}[a-z0-9]$ ]]; then
   echo "RUN_ID must be 2-47 lowercase letters, digits or hyphens" >&2; exit 2
@@ -24,8 +24,11 @@ if [[ "$ACTION" == "status" ]]; then
   exec gcloud batch jobs list --project "$PROJECT_ID" --location "$REGION" \
     --filter="name:${RUN_ID}" --format='table(name.basename(),status.state,createTime)'
 fi
-: "${BUCKET:?Set BUCKET}"
-: "${SA_EMAIL:?Set SA_EMAIL}"
+BUCKET="${BUCKET:-gs://${PROJECT_ID}-leduc-poker-results}"
+if [[ "$PROJECT_ID" == "praxis-citron-391817" ]]; then
+  SA_EMAIL="${SA_EMAIL:-leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com}"
+fi
+: "${SA_EMAIL:?Set SA_EMAIL for the selected project}"
 : "${REPO_REF:?Set REPO_REF to the full pushed commit SHA}"
 if [[ "$BUCKET" == gs://* ]]; then BUCKET_ROOT="${BUCKET%/}"; else BUCKET_ROOT="gs://${BUCKET%/}"; fi
 JOB_JSON="${JOB_JSON:-/tmp/${RUN_ID}-exp32.json}"
@@ -40,10 +43,15 @@ fi
 PILOT_ITERATIONS="${MAX_ITERATIONS:-${ITERATIONS:-}}"
 if [[ -n "$PILOT_ITERATIONS" ]]; then FLAGS+=(--max-iterations "$PILOT_ITERATIONS"); fi
 python3 "$BUILDER" --output "$JOB_JSON" --repo-ref "$REPO_REF" \
+  --region "$REGION" \
   --run-id "$RUN_ID" --bucket-root "$BUCKET_ROOT" --service-account "$SA_EMAIL" \
   --seeds "${SEEDS:-1234,2025,31415,27182,16180}" --parallelism "${PARALLELISM:-5}" \
   --training-hours "${TRAINING_HOURS:-36}" --max-wall-hours "${MAX_WALL_HOURS:-96}" "${FLAGS[@]}"
-if [[ "$ACTION" == "dry-run" ]]; then exit 0; fi
+if [[ "$ACTION" == "dry-run" ]]; then
+  echo "Prepared Experiment 32 for project $PROJECT_ID, region $REGION."
+  echo "Artifacts: $BUCKET_ROOT/$RUN_ID/"
+  exit 0
+fi
 if [[ "$ACTION" == "resume" && -z "${JOB_ID:-}" ]]; then
   JOB_ID="${RUN_ID}-resume-$(date -u '+%H%M%S')"
 fi
