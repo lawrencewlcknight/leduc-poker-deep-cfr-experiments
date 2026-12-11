@@ -89,7 +89,11 @@ runs the equivalence/restart tests before training.
 
 Production uses one Google Batch task group: **taskCount=5, parallelism=5,
 taskCountPerNode=1**, giving five separate standard-provisioned `n2-highmem-8`
-VMs (8 vCPU, 64 GB, 200 GB disk) in `europe-west1`. Extra RAM accommodates the
+VMs (8 vCPU, 64 GB, 200 GB disk) in `us-central1`, project
+`praxis-citron-391817`. The default worker identity is
+`leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com`, and
+artifacts use `gs://praxis-citron-391817-leduc-poker-results`.
+Extra RAM accommodates the
 unchanged Python replay representation and full checkpoint serialization.
 Each task exclusively claims its seed prefix; existing runs cannot silently
 be overwritten. Bootstrap and upload errors propagate as failures.
@@ -98,12 +102,13 @@ The builder only prepares files; source upload and `gcloud batch jobs submit`
 are explicit deployment actions. Smoke/pilot modes have one task and separate
 output prefixes. Check the smoke job before submitting production.
 
-To launch a new five-seed production run from the repository root with an
-authenticated `gcloud` session (the initial Experiment 33 job is already running):
+The initial Experiment 33 job was stopped and deleted. Updating these settings
+does not submit a replacement. To launch a new five-seed production run from
+the repository root with an authenticated `gcloud` session:
 
 ```bash
-PROJECT=clever-overview-399515
-REGION=europe-west1
+PROJECT=praxis-citron-391817
+REGION=us-central1
 RUN_ID="exp33-selected36h-$(date -u +%Y%m%d-%H%M%S)"
 RUN_DIR="outputs/$RUN_ID"
 REMOTE="gs://$PROJECT-leduc-poker-results/$RUN_ID"

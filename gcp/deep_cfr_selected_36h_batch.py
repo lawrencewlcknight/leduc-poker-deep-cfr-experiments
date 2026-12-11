@@ -13,6 +13,9 @@ import subprocess
 import tarfile
 
 SEEDS = (1234, 2025, 31415, 27182, 16180)
+DEFAULT_PROJECT = "praxis-citron-391817"
+DEFAULT_REGION = "us-central1"
+DEFAULT_SERVICE_ACCOUNT = f"leduc-experiment-runner@{DEFAULT_PROJECT}.iam.gserviceaccount.com"
 MODULE = "experiments.leduc_poker.deep_cfr_selected_36h.run"
 NEW_PATHS = ("experiments/leduc_poker/deep_cfr_selected_36h",
              "gcp/deep_cfr_selected_36h_batch.py", "tests/test_selected_36h.py")
@@ -51,8 +54,9 @@ def prepare_source(root, destination):
     return hashlib.sha256(destination.read_bytes()).hexdigest()
 
 
-def build_job(*, source_uri, source_sha256, output_uri, service_account,
-              region="europe-west1", kind="train", training_hours=36.0):
+def build_job(*, source_uri, source_sha256, output_uri,
+              service_account=DEFAULT_SERVICE_ACCOUNT,
+              region=DEFAULT_REGION, kind="train", training_hours=36.0):
     if kind not in {"train", "smoke", "pilot"}:
         raise ValueError("Invalid kind")
     if not re.fullmatch(r"[0-9a-f]{64}", source_sha256):
@@ -137,8 +141,8 @@ def main():
     p.add_argument("--source-archive", type=Path, required=True)
     p.add_argument("--source-uri", required=True)
     p.add_argument("--output-uri", required=True)
-    p.add_argument("--service-account", required=True)
-    p.add_argument("--region", default="europe-west1")
+    p.add_argument("--service-account", default=DEFAULT_SERVICE_ACCOUNT)
+    p.add_argument("--region", default=DEFAULT_REGION)
     p.add_argument("--kind", choices=("smoke", "pilot", "train"), default="train")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()

@@ -88,7 +88,11 @@ def test_cloud_runs_five_seeds_on_five_distinct_vms():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     job = mod.build_job(source_uri="gs://test/source.tar.gz", source_sha256="a" * 64,
-                        output_uri="gs://test/new-run", service_account="test@example.com")
+                        output_uri="gs://test/new-run")
+    assert job["allocationPolicy"]["location"]["allowedLocations"] == ["regions/us-central1"]
+    assert job["allocationPolicy"]["serviceAccount"]["email"] == (
+        "leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com"
+    )
     group = job["taskGroups"][0]
     assert group["taskCount"] == group["parallelism"] == 5
     assert group["taskCountPerNode"] == 1

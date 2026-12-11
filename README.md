@@ -6,6 +6,12 @@ The immediate aim is to validate that the Deep CFR implementation can learn a lo
 
 The repository is organised so that each experiment can be run independently while sharing as much code as possible. The shared `deep_cfr_poker` package contains a single canonical Deep CFR solver, replay buffer, snapshot utilities, evaluation primitives, and plotting helpers. Each experiment lives in its own package under `experiments/leduc_poker/<experiment_name>/`.
 
+New cloud experiments must run in project `praxis-citron-391817`, region
+`us-central1`. Use the project's `leduc-experiment-runner` service account and
+`gs://praxis-citron-391817-leduc-poker-results` bucket. The
+[Experiment 33 launch instructions](experiments/leduc_poker/deep_cfr_selected_36h/README.md#cloud-execution)
+include the explicit project and region flags.
+
 ## Repository structure
 
 ```text
