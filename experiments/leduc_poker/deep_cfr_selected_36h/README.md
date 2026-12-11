@@ -1,0 +1,130 @@
+# Experiment 33: selected Deep CFR over 36 hours per seed
+
+Extend the **Experiment 26 selected configuration** to 36 recorded learner
+hours for each of seeds **1234, 2025, 31415, 27182, 16180**. The original archive
+contains no full learner/replay checkpoints. These are fresh long-budget runs
+of the same configuration, not resumptions from the July trajectories. This is
+development evidence using the same seed labels, not a held-out confirmation.
+
+## Configuration and interpretation
+
+The configuration is inherited directly from Experiment 26's selected arm:
+320 traversals/player/iteration; warm-started residual LayerNorm centred
+advantage networks (eight width-32 layers); a two-layer width-32 policy;
+200 advantage updates/player; advantage batch 2048; policy batch 1024;
+200 policy updates every 10 iterations; constant learning rate 0.004;
+standardised, unclipped targets; uniform replay/policy-sample weighting;
+three unchanged Python replay reservoirs of capacity five million each.
+
+The policy fits and exact diagnostic evaluations retain their original
+10-/25-iteration schedules. Training proceeds in 50-iteration blocks, the
+least common multiple of those schedules. Each block end is already a normal
+fit and evaluation boundary, so calling `solve` in blocks does not add policy
+fits or change diagnostic random draws. An equivalence test compares all
+weights, optimizers, replay contents and RNG state against uninterrupted
+training, including a save/reload between blocks. The learning rate is constant;
+the shorter internal loop length does not alter a horizon-dependent schedule.
+
+The stopping budget is **36 cumulative hours inside the solver**, including
+normal policy fitting and the original diagnostics. Additional snapshot writes,
+full checkpoint saves, uploads and installation are outside that clock. Stop
+at the first complete 50-iteration block crossing the budget. Actual time can
+overshoot by one block. Five concurrent VMs avoid serialising 180 learner hours;
+total elapsed time is around 36 hours plus setup, checkpointing and uploads,
+not a guarantee of completion exactly 36 hours after submission. The job has
+a 44-hour safety timeout and no automatic retries.
+
+This clock differs from Experiment 31, which excludes all policy fitting from
+its 36 active hours. Compare both actual time and training nodes and disclose
+that distinction; do not label the comparison equal total compute.
+
+Primary outcome: exact final average-policy exploitability (NashConv/2, native
+Leduc payoff units), summarised as mean and standard error across five seeds.
+Report the 12-, 24-, and 36-hour trajectories, the late-window behaviour, and
+the original 1050-iteration / approximately 15-million-node comparison too.
+Use actual coordinates, distinguish minima from endpoints, and do not select
+a new configuration using these outcomes. A plateau is not assumed in advance.
+
+## Outputs and restart
+
+- `checkpoint_curves.csv`: exact metrics every 25 iterations, actual nodes/time,
+  policy-fit count and policy age. At iterations ending in 25, the policy is
+  five iterations old, as in the historical experiment; block endpoints are fresh.
+- `snapshots/`: portable policy weights at half-hour boundaries (first eligible
+  block), iteration 1050, the first block crossing 15 million nodes, and endpoint.
+- `policy_inventory.json`: actual coordinates and reasons for each saved policy.
+- `checkpoints/latest.pt`: atomically replaced full networks, Adam states, three
+  replay buffers with stream counters, RNG, cumulative clock and recording state.
+  Saved initially, every six learner hours and at final/pilot stop.
+- `training_summary.json`, `experiment_metadata.json`: completion status,
+  configuration, version/source hashes, seed, actual budget and exact metrics.
+- `environment_requirements.txt`, `experiment33_source_manifest.json`: cloud
+  dependency lock and immutable source provenance.
+
+`--resume` requires the same seed, source, runtime and configuration, restores
+the entire learner, and treats `--training-hours` as a cumulative target.
+Download the full seed directory and use its recorded environment. Metrics
+beyond the last retained full checkpoint are replaced by the restored history.
+A pilot reports `pilot_complete`, never completion of the 36-hour study.
+
+```bash
+python -m experiments.leduc_poker.deep_cfr_selected_36h.run \
+  --output-dir outputs/exp33-smoke --seed 1234 --smoke --max-blocks 3
+
+python -m experiments.leduc_poker.deep_cfr_selected_36h.run \
+  --output-dir outputs/exp33-seed1234 --seed 1234 --training-hours 36
+
+python -m experiments.leduc_poker.deep_cfr_selected_36h.run \
+  --output-dir outputs/exp33-seed1234 --seed 1234 --training-hours 72 --resume
+```
+
+## Cloud execution
+
+`gcp/deep_cfr_selected_36h_batch.py` prepares a source archive based on committed
+HEAD plus only this experiment's new files. Unrelated local modifications are
+excluded. SHA256 verification binds every worker to that archive. The cloud
+bootstrap pins PyTorch 2.8.0 and OpenSpiel 1.6.3 to the versions recorded by
+Experiment 26 (CPU wheels here), saves the complete resolved environment, and
+runs the equivalence/restart tests before training.
+
+Production uses one Google Batch task group: **taskCount=5, parallelism=5,
+taskCountPerNode=1**, giving five separate standard-provisioned `n2-highmem-8`
+VMs (8 vCPU, 64 GB, 200 GB disk) in `europe-west1`. Extra RAM accommodates the
+unchanged Python replay representation and full checkpoint serialization.
+Each task exclusively claims its seed prefix; existing runs cannot silently
+be overwritten. Bootstrap and upload errors propagate as failures.
+
+The builder only prepares files; source upload and `gcloud batch jobs submit`
+are explicit deployment actions. Smoke/pilot modes have one task and separate
+output prefixes. Check the smoke job before submitting production.
+
+To launch a new five-seed production run from the repository root with an
+authenticated `gcloud` session (the initial Experiment 33 job is already running):
+
+```bash
+PROJECT=clever-overview-399515
+REGION=europe-west1
+RUN_ID="exp33-selected36h-$(date -u +%Y%m%d-%H%M%S)"
+RUN_DIR="outputs/$RUN_ID"
+REMOTE="gs://$PROJECT-leduc-poker-results/$RUN_ID"
+
+python3 gcp/deep_cfr_selected_36h_batch.py \
+  --kind train \
+  --source-archive "$RUN_DIR/source.tar.gz" \
+  --source-uri "$REMOTE/source/source.tar.gz" \
+  --output-uri "$REMOTE/train" \
+  --service-account "leduc-experiment-runner@$PROJECT.iam.gserviceaccount.com" \
+  --region "$REGION" \
+  --output "$RUN_DIR/train.json"
+
+gcloud storage cp --if-generation-match=0 \
+  "$RUN_DIR/source.tar.gz" "$REMOTE/source/source.tar.gz"
+
+gcloud batch jobs submit "$RUN_ID-train" \
+  --project "$PROJECT" --location "$REGION" \
+  --config "$RUN_DIR/train.json"
+
+gcloud batch jobs describe "$RUN_ID-train" \
+  --project "$PROJECT" --location "$REGION" \
+  --format='json(status.state,status.taskGroups.group0.counts)'
+```
