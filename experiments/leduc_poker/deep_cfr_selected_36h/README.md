@@ -60,6 +60,10 @@ a new configuration using these outcomes. A plateau is not assumed in advance.
   configuration, version/source hashes, seed, actual budget and exact metrics.
 - `environment_requirements.txt`, `experiment33_source_manifest.json`: cloud
   dependency lock and immutable source provenance.
+- `resource_usage.txt`: cloud worker's GNU `time -v` report, written when the
+  trainer exits and uploaded by the exit handler. Includes maximum resident set
+  size in KiB and elapsed/CPU time. This measures the timed training process,
+  including checkpoint creation; it is not a whole-VM memory measurement.
 
 `--resume` requires the same seed, source, runtime and configuration, restores
 the entire learner, and treats `--training-hours` as a cumulative target.
@@ -88,13 +92,16 @@ Experiment 26 (CPU wheels here), saves the complete resolved environment, and
 runs the equivalence/restart tests before training.
 
 Production uses one Google Batch task group: **taskCount=5, parallelism=5,
-taskCountPerNode=1**, giving five separate standard-provisioned `n2-highmem-8`
-VMs (8 vCPU, 64 GB, 200 GB disk) in `us-central1`, project
+taskCountPerNode=1**, giving five separate standard-provisioned `n2-standard-4`
+VMs (4 vCPUs, 16 GB RAM, 200 GB disk each) in `us-central1`, project
 `praxis-citron-391817`. The default worker identity is
 `leduc-experiment-runner@praxis-citron-391817.iam.gserviceaccount.com`, and
 artifacts use `gs://praxis-citron-391817-leduc-poker-results`.
-Extra RAM accommodates the
-unchanged Python replay representation and full checkpoint serialization.
+Each task requests 4,000 CPU milli and 16,000 MiB; PyTorch, OpenMP and MKL use
+four threads. The five VMs provide 20 vCPUs and 80 GB RAM in total. The learner
+configuration, replay capacities, 36-hour solver-time budget and recording
+schedule are unchanged. The trainer's peak resident memory is now recorded to
+provide evidence for future resource sizing.
 Each task exclusively claims its seed prefix; existing runs cannot silently
 be overwritten. Bootstrap and upload errors propagate as failures.
 
@@ -102,8 +109,9 @@ The builder only prepares files; source upload and `gcloud batch jobs submit`
 are explicit deployment actions. Smoke/pilot modes have one task and separate
 output prefixes. Check the smoke job before submitting production.
 
-The initial Experiment 33 job was stopped and deleted. Updating these settings
-does not submit a replacement. To launch a new five-seed production run from
+The previous Experiment 33 jobs were cancelled and deleted, including the
+queued Praxis job `exp33-selected36h-20261211-235830-train`. The revised resource
+configuration does not submit a replacement. To launch a fresh five-seed run from
 the repository root with an authenticated `gcloud` session:
 
 ```bash

@@ -110,7 +110,7 @@ def restore_checkpoint(path, solver, *, seed, config, prov):
 
 
 def train(*, output_dir, seed, training_hours=36.0, smoke=False, resume=False,
-          max_blocks=None, sync_uri=None, checkpoint_hours=6.0, torch_threads=8):
+          max_blocks=None, sync_uri=None, checkpoint_hours=6.0, torch_threads=4):
     if not math.isfinite(training_hours) or training_hours <= 0:
         raise ValueError("training_hours must be finite and positive")
     if not math.isfinite(checkpoint_hours) or checkpoint_hours <= 0:
@@ -243,7 +243,7 @@ def main():
     p.add_argument("--seed", type=int, choices=PRODUCTION_SEEDS, required=True)
     p.add_argument("--training-hours", type=float, default=36)
     p.add_argument("--checkpoint-hours", type=float, default=6)
-    p.add_argument("--torch-threads", type=int, default=8)
+    p.add_argument("--torch-threads", type=int, default=4)
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--max-blocks", type=int)

@@ -71,7 +71,7 @@ def build_job(*, source_uri, source_sha256, output_uri,
     script = f'''#!/usr/bin/env bash
 set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONFAULTHANDLER=1
-export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=8 MKL_NUM_THREADS=8
+export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
 export MPLCONFIGDIR=/tmp/exp33-matplotlib XDG_CACHE_HOME=/tmp/exp33-cache
 export PIP_CACHE_DIR=/tmp/exp33-pip-cache
 SEEDS=({' '.join(map(str, seeds))})
@@ -102,7 +102,7 @@ publish_on_exit() {{
 trap publish_on_exit EXIT
 if command -v sudo >/dev/null 2>&1; then SUDO=sudo; else SUDO=; fi
 $SUDO apt-get update
-$SUDO apt-get install -y python3-venv python3-pip python3-dev ca-certificates
+$SUDO apt-get install -y python3-venv python3-pip python3-dev ca-certificates time
 unset PYTHONHOME PYTHONPATH __PYVENV_LAUNCHER__
 /usr/bin/python3 -m venv --copies "$WORK_ROOT/venv"
 source "$WORK_ROOT/venv/bin/activate"
@@ -116,19 +116,20 @@ python -m pip check
 python -m pip freeze --exclude-editable > "$OUTPUT_DIR/environment_requirements.txt"
 cd "$REPOSITORY"
 python -m pytest tests/test_selected_36h.py -q
-python -m {MODULE} --output-dir "$OUTPUT_DIR" --seed "$SOURCE_SEED" \\
-  --training-hours {training_hours} --torch-threads 8 --sync-uri "$REMOTE_TASK"{flags}
+/usr/bin/time -v -o "$OUTPUT_DIR/resource_usage.txt" \\
+  python -m {MODULE} --output-dir "$OUTPUT_DIR" --seed "$SOURCE_SEED" \\
+  --training-hours {training_hours} --torch-threads 4 --sync-uri "$REMOTE_TASK"{flags}
 '''
     return {
         "taskGroups": [{"taskCount": len(seeds), "parallelism": len(seeds),
                         "taskCountPerNode": 1,
                         "taskSpec": {"runnables": [{"script": {"text": script}}],
-                                     "computeResource": {"cpuMilli": 8000, "memoryMib": 60000},
+                                     "computeResource": {"cpuMilli": 4000, "memoryMib": 16000},
                                      "maxRetryCount": 0,
                                      "maxRunDuration": "158400s" if kind == "train" else "7200s"}}],
         "allocationPolicy": {"location": {"allowedLocations": [f"regions/{region}"]},
             "serviceAccount": {"email": service_account},
-            "instances": [{"policy": {"machineType": "n2-highmem-8",
+            "instances": [{"policy": {"machineType": "n2-standard-4",
                 "provisioningModel": "STANDARD",
                 "bootDisk": {"sizeGb": 200, "type": "pd-balanced"}}}]},
         "logsPolicy": {"destination": "CLOUD_LOGGING"},

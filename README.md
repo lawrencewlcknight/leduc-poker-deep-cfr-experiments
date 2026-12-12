@@ -511,7 +511,8 @@ configuration when only the game engine and execution infrastructure are ported?
 [`experiments/leduc_poker/deep_cfr_selected_36h/`](experiments/leduc_poker/deep_cfr_selected_36h/README.md)
 
 Extends Experiment 26's selected configuration with five independent 36-hour
-runs and one concurrent VM per seed. These are fresh runs because the original
+runs and one concurrent `n2-standard-4` VM (4 vCPUs, 16 GB RAM) per seed in
+Praxis / `us-central1`. These are fresh runs because the original
 archive lacks full learner/replay checkpoints. See its guide for the solver-time
 clock, which differs from Experiment 31's active-time definition.
 

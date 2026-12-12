@@ -2,6 +2,7 @@
 import copy
 import importlib.util
 from pathlib import Path
+import subprocess
 
 import numpy as np
 import pytest
@@ -96,8 +97,17 @@ def test_cloud_runs_five_seeds_on_five_distinct_vms():
     group = job["taskGroups"][0]
     assert group["taskCount"] == group["parallelism"] == 5
     assert group["taskCountPerNode"] == 1
+    assert group["taskSpec"]["computeResource"] == {"cpuMilli": 4000, "memoryMib": 16000}
+    vm = job["allocationPolicy"]["instances"][0]["policy"]
+    assert vm["machineType"] == "n2-standard-4"
+    assert vm["provisioningModel"] == "STANDARD"
+    assert vm["bootDisk"] == {"sizeGb": 200, "type": "pd-balanced"}
     script = group["taskSpec"]["runnables"][0]["script"]["text"]
+    subprocess.run(["bash", "-n"], input=script, text=True, check=True)
     assert "SEEDS=(1234 2025 31415 27182 16180)" in script
+    assert "OMP_NUM_THREADS=4 MKL_NUM_THREADS=4" in script
+    assert "--torch-threads 4" in script
+    assert '/usr/bin/time -v -o "$OUTPUT_DIR/resource_usage.txt"' in script
     assert "--if-generation-match=0" in script
     assert "--training-hours 36.0" in script
     assert "--max-blocks" not in script
