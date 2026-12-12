@@ -14,7 +14,22 @@ advantage networks (eight width-32 layers); a two-layer width-32 policy;
 200 advantage updates/player; advantage batch 2048; policy batch 1024;
 200 policy updates every 10 iterations; constant learning rate 0.004;
 standardised, unclipped targets; uniform replay/policy-sample weighting;
-three unchanged Python replay reservoirs of capacity five million each.
+three replay reservoirs of capacity five million each.
+
+Following the 12 December 2026 failure on 16 GB workers, Experiment 33 uses the
+existing compact replay backend. This changes storage from Python objects to
+contiguous arrays; it does not reduce capacity or change reservoir selection,
+minibatch sampling, target precision or learner updates. Leduc's information
+states are exactly representable in float32, and the stored regret and strategy
+targets were already float32. All three full buffers have 2,040,000,000 bytes
+(about 1.90 GiB) of array payload, versus roughly 17 GiB of Python object payload
+before allocator, training and checkpoint overhead. These are storage figures,
+not measured peak process memory. Five-seed equivalence tests compare weights,
+optimizer state, RNG, training counters and every retained record after 100
+reduced-cost iterations, including reservoir replacement.
+
+Storage efficiency can change training throughput. Report iterations, nodes and
+actual training time when comparing this run with the historical implementation.
 
 The policy fits and exact diagnostic evaluations retain their original
 10-/25-iteration schedules. Training proceeds in 50-iteration blocks, the
@@ -64,6 +79,11 @@ a new configuration using these outcomes. A plateau is not assumed in advance.
   trainer exits and uploaded by the exit handler. Includes maximum resident set
   size in KiB and elapsed/CPU time. This measures the timed training process,
   including checkpoint creation; it is not a whole-VM memory measurement.
+- `memory_usage.jsonl`: process RSS, process peak RSS, and VM available/total
+  memory in KiB, sampled every 30 seconds by the Linux training CLI, including
+  during checkpoint creation. Each sample is flushed and sent to Cloud Logging;
+  the file is also uploaded at the usual progress syncs. Unlike the exit-only
+  report, observations are available before a process/VM failure.
 
 `--resume` requires the same seed, source, runtime and configuration, restores
 the entire learner, and treats `--training-hours` as a cumulative target.
@@ -100,8 +120,8 @@ artifacts use `gs://praxis-citron-391817-leduc-poker-results`.
 Each task requests 4,000 CPU milli and 16,000 MiB; PyTorch, OpenMP and MKL use
 four threads. The five VMs provide 20 vCPUs and 80 GB RAM in total. The learner
 configuration, replay capacities, 36-hour solver-time budget and recording
-schedule are unchanged. The trainer's peak resident memory is now recorded to
-provide evidence for future resource sizing.
+schedule are unchanged. Compact replay and periodic memory observations address
+the memory-capacity problem identified in the failed 16 GB run.
 Each task exclusively claims its seed prefix; existing runs cannot silently
 be overwritten. Bootstrap and upload errors propagate as failures.
 
@@ -111,7 +131,17 @@ output prefixes. Check the smoke job before submitting production.
 
 The previous Experiment 33 jobs were cancelled and deleted, including the
 queued Praxis job `exp33-selected36h-20261211-235830-train`. The revised resource
-configuration does not submit a replacement. To launch a fresh five-seed run from
+configuration does not submit a replacement. The later job
+`exp33-selected36h-20261212-010452-train` failed after roughly 5.5–5.8 recorded
+training hours per seed: all five VMs stopped reporting to Batch (exit 50002).
+Memory exhaustion is the leading diagnosis given the replay footprint, but no
+OOM event or RAM time series was retained. Its five uploaded full checkpoints
+are the initial untrained states, and the exit-only memory reports are empty.
+Keep its partial curves and policy snapshots as diagnostic evidence; restart
+all five seeds under a new run ID with this revision. See the
+[failure analysis](failure_20261212.md) for evidence and limits.
+
+To launch a fresh five-seed run from
 the repository root with an authenticated `gcloud` session:
 
 ```bash

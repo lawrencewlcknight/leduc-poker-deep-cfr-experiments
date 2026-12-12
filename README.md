@@ -512,8 +512,10 @@ configuration when only the game engine and execution infrastructure are ported?
 
 Extends Experiment 26's selected configuration with five independent 36-hour
 runs and one concurrent `n2-standard-4` VM (4 vCPUs, 16 GB RAM) per seed in
-Praxis / `us-central1`. These are fresh runs because the original
-archive lacks full learner/replay checkpoints. See its guide for the solver-time
+Praxis / `us-central1`. Compact replay preserves the five-million-record buffer
+capacities and training updates while reducing memory use on 16 GB workers.
+These are fresh runs because the original archive lacks full learner/replay
+checkpoints. See its guide for the solver-time
 clock, which differs from Experiment 31's active-time definition.
 
 ### 34. Five seeds for the Leduc Deep CFR reference on n2-standard-4

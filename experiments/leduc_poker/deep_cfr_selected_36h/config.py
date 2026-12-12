@@ -1,4 +1,4 @@
-"""Inherit the selected configuration; extend only the stopping budget."""
+"""Selected training configuration with compact replay for 16 GB workers."""
 
 from copy import deepcopy
 from math import lcm
@@ -17,7 +17,9 @@ def build_config(smoke=False):
     config = deepcopy(EXP26_CONFIG)
     config.pop("ablation_variants")
     config.update(deepcopy(FINAL_CANDIDATE_VARIANTS[1]))
-    config.update(experiment_name="deep_cfr_selected_36h", replay_buffer_type="python")
+    # Leduc's information-state values and the learner's float32 targets are
+    # stored exactly. Capacities, reservoir draws and minibatches are unchanged.
+    config.update(experiment_name="deep_cfr_selected_36h", replay_buffer_type="compact")
     if smoke:
         config.update(num_traversals=2, batch_size_advantage=4,
                       batch_size_strategy=4, memory_capacity=128,

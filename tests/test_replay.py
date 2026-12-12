@@ -180,6 +180,16 @@ def test_compact_strategy_buffer_state_round_trip():
         )
 
 
+@pytest.mark.parametrize("legacy", [False, True])
+def test_compact_empty_state_round_trip(legacy):
+    buf = CompactStrategyReservoirBuffer(4, info_state_size=30, num_actions=3)
+    state = ReservoirBuffer(4).state_dict() if legacy else buf.state_dict()
+    buf.load_state_dict(state)
+    assert len(buf) == 0 and buf.add_calls == 0 and buf.capacity == 4
+    buf.add(StrategyMemory([0.0] * 30, 1, np.array([0.2, 0.3, 0.5], dtype=np.float32)))
+    assert len(buf.sample(1)) == 1
+
+
 def test_compact_priority_scores_match_targets():
     buf = CompactAdvantageReservoirBuffer(
         3,

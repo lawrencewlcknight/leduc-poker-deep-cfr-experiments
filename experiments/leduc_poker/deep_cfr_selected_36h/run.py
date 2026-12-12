@@ -28,6 +28,7 @@ import torch
 from deep_cfr_poker.experiment_utils import make_solver
 from deep_cfr_poker.seeding import set_seed
 from .config import build_config, EXPERIMENT_ID, PRODUCTION_SEEDS
+from .memory import memory_monitor
 
 LOGGER = logging.getLogger(__name__)
 FORMAT = "deep_cfr_selected_36h_v1"
@@ -78,6 +79,8 @@ def sync_outputs(output, uri, *, full=False):
 
 
 def save_checkpoint(path, solver, state, config, prov):
+    LOGGER.info("Saving full checkpoint: iteration=%s training_hours=%.4f",
+                solver._iteration - 1, state.get("training_seconds", 0.0) / 3600)
     payload = {"format": FORMAT, "config": config, "provenance": prov,
                "run_state": state,
                "solver": solver.extract_full_model(include_buffers=True,
@@ -86,6 +89,7 @@ def save_checkpoint(path, solver, state, config, prov):
     tmp = path.with_suffix(".pt.tmp")
     torch.save(payload, tmp)
     tmp.replace(path)
+    LOGGER.info("Saved full checkpoint: bytes=%s", path.stat().st_size)
 
 
 def restore_checkpoint(path, solver, *, seed, config, prov):
@@ -250,7 +254,8 @@ def main():
     p.add_argument("--sync-uri")
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    print(json.dumps(train(**vars(args)), indent=2))
+    with memory_monitor(args.output_dir):
+        print(json.dumps(train(**vars(args)), indent=2))
 
 
 if __name__ == "__main__":
