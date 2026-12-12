@@ -26,31 +26,37 @@ def script(job):
     return job["taskGroups"][0]["taskSpec"]["runnables"][0]["script"]["text"]
 
 
-def test_four_separate_parallel_vms_retain_original_budget_and_resources():
+def test_five_separate_parallel_vms_use_requested_resources_and_original_budget():
     job = extension.build_job(arguments())
     group = job["taskGroups"][0]
-    assert group["taskCount"] == group["parallelism"] == 4
+    assert group["taskCount"] == group["parallelism"] == 5
     assert group["taskCountPerNode"] == 1
-    assert group["taskSpec"]["computeResource"] == {"cpuMilli": 8000, "memoryMib": 60000}
+    assert group["taskSpec"]["computeResource"] == {"cpuMilli": 4000, "memoryMib": 16000}
     assert group["taskSpec"]["maxRetryCount"] == 0
     assert group["taskSpec"]["maxRunDuration"] == "345600s"
     allocation = job["allocationPolicy"]
     assert allocation["location"]["allowedLocations"] == ["regions/us-central1"]
     assert allocation["serviceAccount"]["email"] == config.SERVICE_ACCOUNT
     policy = allocation["instances"][0]["policy"]
-    assert policy["machineType"] == "n2-highmem-8"
+    assert policy["machineType"] == "n2-standard-4"
     assert policy["bootDisk"] == {"sizeGb": 200, "type": "pd-balanced", "image": config.BOOT_IMAGE}
     text = script(job)
-    assert 'SEEDS=(2025 31415 27182 16180)' in text
+    assert 'SEEDS=(1234 2025 31415 27182 16180)' in text
+    assert 'OMP_NUM_THREADS=4 MKL_NUM_THREADS=4' in text
+    assert '/usr/bin/time -v -o "$OUTPUT_DIR/resource_usage.txt"' in text
     assert f'checkout --detach {config.ORIGINAL_COMMIT}' in text
     call = text.rsplit("python -m ", 1)[1]
     assert call.startswith(config.TRAINING_MODULE + " train")
-    assert "--training-hours 36.0 --device cpu --torch-num-threads 8" in call
+    assert "--training-hours 36.0 --device cpu --torch-num-threads 4" in call
     assert "--smoke" not in call and "--resume" not in call and "--max-iterations" not in call
     assert "--if-generation-match=0" in text
     assert 'exit "$training_exit"' in text and 'exit "$upload_exit"' in text
     assert "gcloud batch jobs submit" not in text
     assert config.REFERENCE_ENVIRONMENT_PATH.read_text().strip() in text
+    cohort = json.loads(text.split("<<'EXP34_COHORT'\n", 1)[1].split("\nEXP34_COHORT", 1)[0])
+    assert cohort["seeds"] == [1234, 2025, 31415, 27182, 16180]
+    assert cohort["reuse_original_seed"] is False
+    assert cohort["machine_type"] == "n2-standard-4" and cohort["torch_num_threads"] == 4
 
 
 @pytest.mark.parametrize("extra", [(), ("--kind", "smoke"),
@@ -72,8 +78,8 @@ def test_shell_cli_and_recovery_contract(extra, tmp_path):
     assert json.loads(output.read_text()) == job
 
 
-@pytest.mark.parametrize("seed_text", ["1234", "2025,1234", "0", "2025,2025", "-1"])
-def test_cannot_rerun_original_seed_or_duplicate_seeds(seed_text):
+@pytest.mark.parametrize("seed_text", ["1234", "2025,31415,27182,16180", "0", "2025,2025", "-1"])
+def test_fresh_training_requires_complete_unique_cohort(seed_text):
     with pytest.raises((ValueError, SystemExit)):
         extension.build_job(arguments("--seeds", seed_text))
 
@@ -86,15 +92,15 @@ def test_rejects_output_collisions_and_smoke_resume(extra):
         extension.build_job(arguments(*extra))
 
 
-def test_worker_task_indices_select_exactly_four_missing_seeds():
+def test_worker_task_indices_select_exactly_five_cohort_seeds():
     text = script(extension.build_job(arguments()))
     # Execute the actual task-selection code; no setup/cloud commands are reached.
     selection = text.split('WORK_ROOT=', 1)[0] + '\nprintf "%s" "$SOURCE_SEED"\n'
-    for index, seed in enumerate(config.ADDITIONAL_SEEDS):
+    for index, seed in enumerate(config.SEEDS):
         result = subprocess.run(["bash", "-c", f"BATCH_TASK_INDEX={index}\n" + selection],
                                 capture_output=True, text=True, check=True)
         assert result.stdout == str(seed)
-    for invalid in ("4", "-1", "bad"):
+    for invalid in ("5", "-1", "bad"):
         result = subprocess.run(["bash", "-c", f"BATCH_TASK_INDEX={invalid}\n" + selection],
                                 capture_output=True, text=True)
         assert result.returncode == 2
@@ -133,8 +139,34 @@ def test_preflight_fails_on_reference_drift(tmp_path, monkeypatch, mismatch):
         assert verifier.verify_reference(tmp_path, lock, reference)["verified"]
 
 
+@pytest.mark.parametrize("mismatch", [None, "legacy", "machine_type", "torch_num_threads"])
+def test_resume_requires_same_cohort_and_hardware(tmp_path, monkeypatch, mismatch):
+    (tmp_path / "cohort.json").write_text(json.dumps(config.cohort_metadata()))
+    monkeypatch.setattr(verifier, "verify_reference", lambda *args: {"verified": True})
+    argv = ["verify_reference.py", str(ROOT), str(tmp_path), "1234", "exp34-test", "train", "0"]
+    monkeypatch.setattr(sys, "argv", argv)
+    verifier.main()
+    claim_path = tmp_path / "cloud_run_claim.json"
+    claim = json.loads(claim_path.read_text())
+    assert claim["seed"] == 1234 and claim["cohort_version"] == 2
+    if mismatch == "legacy":
+        for field in ("cohort_version", "machine_type", "torch_num_threads", "training_hours"):
+            del claim[field]
+    elif mismatch == "machine_type":
+        claim[mismatch] = "n2-highmem-8"
+    elif mismatch == "torch_num_threads":
+        claim[mismatch] = 8
+    claim_path.write_text(json.dumps(claim))
+    argv[-1] = "1"
+    if mismatch:
+        with pytest.raises(ValueError, match="cohort, hardware"):
+            verifier.main()
+    else:
+        verifier.main()
+
+
 @pytest.mark.smoke
-def test_original_committed_trainer_runs_four_independent_seed_smokes(tmp_path):
+def test_original_committed_trainer_runs_five_independent_seed_smokes(tmp_path):
     import torch
 
     archive = subprocess.check_output(["git", "archive", config.ORIGINAL_COMMIT], cwd=ROOT)
@@ -143,10 +175,11 @@ def test_original_committed_trainer_runs_four_independent_seed_smokes(tmp_path):
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(repository, filter="data")
     weights = []
-    for seed in config.ADDITIONAL_SEEDS:
+    for seed in config.SEEDS:
         output = tmp_path / f"seed_{seed}"
         subprocess.run([sys.executable, "-m", config.TRAINING_MODULE, "train", "--smoke",
-                        "--seed", str(seed), "--output-dir", str(output)],
+                        "--seed", str(seed), "--output-dir", str(output),
+                        "--torch-num-threads", "4"],
                        cwd=repository, check=True, capture_output=True, text=True)
         summary = json.loads((output / "analysis/training_summary.json").read_text())
         assert summary["status"] == "complete" and summary["seed"] == seed
@@ -154,10 +187,11 @@ def test_original_committed_trainer_runs_four_independent_seed_smokes(tmp_path):
         assert summary["resume_count"] == 0
         checkpoint = torch.load(output / "checkpoints/latest.pt", weights_only=False, map_location="cpu")
         assert checkpoint["run"]["seed"] == seed
+        assert checkpoint["run"]["training_config"]["torch_num_threads"] == 4
         policy = torch.load(output / summary["policy_snapshot_path"], weights_only=False, map_location="cpu")
         weights.append(torch.cat([v.flatten() for v in policy["policy_state_dict"].values()]))
         rows = json.loads((output / "analysis/checkpoint_metrics.json").read_text())
         assert rows and all(row["seed"] == seed for row in rows)
         assert all(row["exploitability"] == row["nash_conv"] / 2 for row in rows)
-    assert not (tmp_path / "seed_1234").exists()
+    assert (tmp_path / "seed_1234").is_dir()
     assert all(not torch.equal(left, right) for i, left in enumerate(weights) for right in weights[i + 1:])

@@ -47,10 +47,11 @@ The other established comparison seeds are 2025, 31415, 27182 and 16180. The
 default is a single-seed diagnostic; it does not support claims about variation
 across seeds. No hyperparameters are selected from the resulting trajectory.
 
-[Experiment 34](../deep_cfr_paper_fhp_36h_additional_seeds/README.md) completes
-this cohort with four independent 36-hour runs using the original committed
-trainer and the seed-1234 dependency lock. It excludes seed 1234 and runs one
-VM per additional seed in Praxis / `us-central1`.
+[Experiment 34](../deep_cfr_paper_fhp_36h_additional_seeds/README.md) runs all
+five seeds afresh for 36 active hours each, using the original committed trainer
+and seed-1234 dependency lock. Each seed uses its own concurrent `n2-standard-4`
+VM (4 vCPUs, 16 GB RAM, four threads) in Praxis / `us-central1`. The historical
+seed 1234 is not pooled into that new cohort.
 
 ## Fidelity, adaptations and unresolved publication details
 

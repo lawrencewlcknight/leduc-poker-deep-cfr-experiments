@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Experiment 34's four parallel seed tasks; never submit a cloud job."""
+"""Generate Experiment 34's five parallel seed tasks; never submit a cloud job."""
 from __future__ import annotations
 
 import argparse
@@ -20,10 +20,12 @@ from gcp.deep_cfr_paper_fhp_36h_batch import parse_seeds
 def build_job(args):
     seeds = args.seeds
     if seeds is None:
-        seeds = config.ADDITIONAL_SEEDS[:1] if args.kind == "smoke" else config.ADDITIONAL_SEEDS
+        seeds = config.SEEDS[:1] if args.kind == "smoke" else config.SEEDS
     if (not seeds or len(set(seeds)) != len(seeds)
-            or any(seed not in config.ADDITIONAL_SEEDS for seed in seeds)):
-        raise ValueError("Use only additional seeds 2025,31415,27182,16180; exclude completed seed 1234")
+            or any(seed not in config.SEEDS for seed in seeds)):
+        raise ValueError("Use unique cohort seeds from 1234,2025,31415,27182,16180")
+    if args.kind == "train" and not args.resume and set(seeds) != set(config.SEEDS):
+        raise ValueError("Fresh training requires all five seeds; subsets are only for smoke or resume")
     if not re.fullmatch(r"exp34-[a-z0-9-]+", args.run_id):
         raise ValueError("Use a new run-id starting with exp34- and containing lowercase letters/digits/hyphens")
     if args.kind not in {"train", "smoke"} or (args.kind == "smoke" and args.resume):
@@ -39,7 +41,7 @@ def build_job(args):
     script = f'''#!/usr/bin/env bash
 set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONFAULTHANDLER=1
-export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=8 MKL_NUM_THREADS=8
+export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS={config.TORCH_NUM_THREADS} MKL_NUM_THREADS={config.TORCH_NUM_THREADS}
 export MPLCONFIGDIR=/tmp/exp34-matplotlib PIP_CACHE_DIR=/tmp/exp34-pip-cache
 SEEDS=({' '.join(map(str, seeds))})
 TASK_INDEX="${{BATCH_TASK_INDEX:-0}}"
@@ -56,7 +58,7 @@ REMOTE_TASK={q(config.BUCKET_ROOT)}/$RUN_ID/seed_$SOURCE_SEED
 mkdir -p "$WORK_ROOT" "$MPLCONFIGDIR" "$PIP_CACHE_DIR"
 if command -v sudo >/dev/null 2>&1; then SUDO=sudo; else SUDO=; fi
 $SUDO apt-get update
-$SUDO apt-get install -y git ca-certificates python3-pip python3-dev python3-venv
+$SUDO apt-get install -y git ca-certificates python3-pip python3-dev python3-venv time
 git clone --filter=blob:none --no-checkout {q(config.REPO_URL)} "$REPOSITORY"
 git -C "$REPOSITORY" checkout --detach {q(config.ORIGINAL_COMMIT)}
 test "$(git -C "$REPOSITORY" rev-parse HEAD)" = {q(config.ORIGINAL_COMMIT)}
@@ -105,16 +107,17 @@ publish_on_exit() {{
   exit "$upload_exit"
 }}
 trap publish_on_exit EXIT
-python -m {config.TRAINING_MODULE} train \\
+/usr/bin/time -v -o "$OUTPUT_DIR/resource_usage.txt" \\
+  python -m {config.TRAINING_MODULE} train \\
   --output-dir "$OUTPUT_DIR" --seed "$SOURCE_SEED" \\
-  --training-hours {hours} --device cpu --torch-num-threads 8 \\
+  --training-hours {hours} --device cpu --torch-num-threads {config.TORCH_NUM_THREADS} \\
   --sync-uri "$REMOTE_TASK"{flags}
 '''
     return {
         "taskGroups": [{"taskCount": len(seeds), "parallelism": len(seeds),
             "taskCountPerNode": 1, "taskSpec": {
                 "runnables": [{"script": {"text": script}}],
-                "computeResource": {"cpuMilli": 8000, "memoryMib": 60000},
+                "computeResource": {"cpuMilli": 4000, "memoryMib": 16000},
                 "maxRetryCount": 0,
                 "maxRunDuration": "7200s" if args.kind == "smoke" else "345600s",
             }}],
@@ -122,7 +125,7 @@ python -m {config.TRAINING_MODULE} train \\
             "location": {"allowedLocations": [f"regions/{config.REGION}"]},
             "serviceAccount": {"email": config.SERVICE_ACCOUNT},
             "instances": [{"policy": {
-                "machineType": "n2-highmem-8", "provisioningModel": "STANDARD",
+                "machineType": config.MACHINE_TYPE, "provisioningModel": "STANDARD",
                 "bootDisk": {"sizeGb": 200, "type": "pd-balanced", "image": config.BOOT_IMAGE},
             }}],
         },
@@ -138,9 +141,9 @@ def make_parser():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--kind", choices=("train", "smoke"), default="train")
     parser.add_argument("--seeds", type=parse_seeds, default=None,
-                        help="All four missing seeds by default; seed 2025 for smoke. Subsets allow recovery.")
+                        help="All five seeds by default; seed 1234 for smoke. Subsets only for smoke or resume.")
     parser.add_argument("--resume", action="store_true",
-                        help="Continue selected extension seeds under their existing run-id to 36 cumulative hours")
+                        help="Continue selected five-seed cohort runs under their existing run-id to 36 cumulative hours")
     return parser
 
 

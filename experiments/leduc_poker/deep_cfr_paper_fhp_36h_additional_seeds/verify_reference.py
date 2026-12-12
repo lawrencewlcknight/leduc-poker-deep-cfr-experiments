@@ -56,10 +56,14 @@ def main():
     output = Path(output)
     reference = json.loads((output / "cohort.json").read_text())
     expected_claim = {"experiment_id": 34, "seed": int(seed), "run_id": run_id,
-                      "kind": kind, "original_commit": reference["original_commit"]}
+                      "kind": kind, "original_commit": reference["original_commit"],
+                      "cohort_version": reference["cohort_version"],
+                      "machine_type": reference["machine_type"],
+                      "torch_num_threads": reference["torch_num_threads"],
+                      "training_hours": reference["training_hours"]}
     claim_path = output / "cloud_run_claim.json"
     if resume == "1" and json.loads(claim_path.read_text()) != expected_claim:
-        raise ValueError("Resume requires a matching Experiment 34 seed/run claim")
+        raise ValueError("Resume requires a matching Experiment 34 cohort, hardware and seed/run claim")
     if resume == "0":
         claim_path.write_text(json.dumps(expected_claim, indent=2) + "\n")
     result = verify_reference(repository, output / "reference_environment_requirements.txt", reference)

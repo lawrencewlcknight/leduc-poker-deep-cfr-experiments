@@ -1,13 +1,15 @@
 """Replication only: no changes to Experiment 31's learner or recording protocol.
 
 The cloud workers run the original committed trainer, not the current checkout.
-Experiment 34 identifies the additional batch; learner outputs retain ID 31.
+Experiment 34 identifies the fresh five-seed batch; learner outputs retain ID 31.
 """
 from pathlib import Path
 
 EXPERIMENT_ID = 34
-ADDITIONAL_SEEDS = (2025, 31415, 27182, 16180)
-COMPLETE_COHORT_SEEDS = (1234, *ADDITIONAL_SEEDS)
+COHORT_VERSION = 2
+SEEDS = (1234, 2025, 31415, 27182, 16180)
+MACHINE_TYPE = "n2-standard-4"
+TORCH_NUM_THREADS = 4
 TRAINING_HOURS = 36.0
 TRAINING_MODULE = "experiments.leduc_poker.deep_cfr_paper_fhp_36h.run"
 ORIGINAL_RUN_ID = "exp31-paper-fhp-20261206-165153"
@@ -37,12 +39,15 @@ SOURCE_SHA256 = {
 def cohort_metadata():
     return {
         "experiment_id": EXPERIMENT_ID,
+        "cohort_version": COHORT_VERSION,
         "parent_experiment_id": 31,
         "original_run_id": ORIGINAL_RUN_ID,
         "original_seed_uri": f"{BUCKET_ROOT}/{ORIGINAL_RUN_ID}/seed_1234",
         "original_commit": ORIGINAL_COMMIT,
-        "additional_seeds": list(ADDITIONAL_SEEDS),
-        "complete_cohort_seeds": list(COMPLETE_COHORT_SEEDS),
+        "seeds": list(SEEDS),
+        "reuse_original_seed": False,
+        "machine_type": MACHINE_TYPE,
+        "torch_num_threads": TORCH_NUM_THREADS,
         "training_hours": TRAINING_HOURS,
         "reference_environment_uri": REFERENCE_ENVIRONMENT_URI,
         "reference_environment_sha256": REFERENCE_ENVIRONMENT_SHA256,

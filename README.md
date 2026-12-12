@@ -516,15 +516,16 @@ Praxis / `us-central1`. These are fresh runs because the original
 archive lacks full learner/replay checkpoints. See its guide for the solver-time
 clock, which differs from Experiment 31's active-time definition.
 
-### 34. Four additional seeds for the Leduc Deep CFR reference
+### 34. Five seeds for the Leduc Deep CFR reference on n2-standard-4
 
 [`experiments/leduc_poker/deep_cfr_paper_fhp_36h_additional_seeds/`](experiments/leduc_poker/deep_cfr_paper_fhp_36h_additional_seeds/README.md)
 
-Completes Experiment 31's cohort with seeds 2025, 31415, 27182 and 16180, each
-training for 36 active hours on its own concurrent VM in Praxis / `us-central1`.
+Reruns seeds 1234, 2025, 31415, 27182 and 16180 from scratch, each training for
+36 active hours on its own concurrent `n2-standard-4` VM (4 vCPUs, 16 GB RAM,
+four threads) in Praxis / `us-central1`.
 Workers execute the original Git commit with the original seed's pinned runtime
-dependencies and unchanged evaluation/checkpoint protocol. The completed seed
-1234 is retained and excluded from this batch.
+dependencies and unchanged evaluation/checkpoint protocol. The historical seed
+1234 remains separate and is not pooled into the new five-seed cohort.
 
 **Question:** how stable is the published-configuration Leduc Deep CFR reference
 across the same five seeds used for the earlier selected configurations?
