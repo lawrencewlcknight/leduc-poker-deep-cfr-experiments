@@ -166,10 +166,12 @@ include the explicit project and region flags.
 │       │   ├── cloud.py
 │       │   └── README.md
 │       ├── deep_cfr_paper_fhp_36h/                   # Experiment 31
-│       └── single_deep_cfr_steinberger_reference/    # Experiment 32
+│       ├── single_deep_cfr_steinberger_reference/    # Experiment 32
 │           ├── config.py
 │           ├── run.py
 │           └── README.md
+│       ├── deep_cfr_selected_36h/                    # Experiment 33
+│       └── deep_cfr_paper_fhp_36h_additional_seeds/   # Experiment 34
 ├── tests/                                            # pytest suite
 ├── docs/
 │   └── OUTPUT_CONVENTIONS.md                         # Naming + layout contract
@@ -503,6 +505,28 @@ checkpoints are saved every two active hours and at the endpoint.
 
 **Question:** how does the released SD-CFR learner perform under its own Leduc
 configuration when only the game engine and execution infrastructure are ported?
+
+### 33. Selected Deep CFR over 36 hours per seed
+
+[`experiments/leduc_poker/deep_cfr_selected_36h/`](experiments/leduc_poker/deep_cfr_selected_36h/README.md)
+
+Extends Experiment 26's selected configuration with five independent 36-hour
+runs and one concurrent VM per seed. These are fresh runs because the original
+archive lacks full learner/replay checkpoints. See its guide for the solver-time
+clock, which differs from Experiment 31's active-time definition.
+
+### 34. Four additional seeds for the Leduc Deep CFR reference
+
+[`experiments/leduc_poker/deep_cfr_paper_fhp_36h_additional_seeds/`](experiments/leduc_poker/deep_cfr_paper_fhp_36h_additional_seeds/README.md)
+
+Completes Experiment 31's cohort with seeds 2025, 31415, 27182 and 16180, each
+training for 36 active hours on its own concurrent VM in Praxis / `us-central1`.
+Workers execute the original Git commit with the original seed's pinned runtime
+dependencies and unchanged evaluation/checkpoint protocol. The completed seed
+1234 is retained and excluded from this batch.
+
+**Question:** how stable is the published-configuration Leduc Deep CFR reference
+across the same five seeds used for the earlier selected configurations?
 
 ## Setup
 
