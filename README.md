@@ -171,7 +171,8 @@ include the explicit project and region flags.
 │           ├── run.py
 │           └── README.md
 │       ├── deep_cfr_selected_36h/                    # Experiment 33
-│       └── deep_cfr_paper_fhp_36h_additional_seeds/   # Experiment 34
+│       ├── deep_cfr_paper_fhp_36h_additional_seeds/   # Experiment 34
+│       └── deep_cfr_paper_fhp_72h_continuation/      # Experiment 35
 ├── tests/                                            # pytest suite
 ├── docs/
 │   └── OUTPUT_CONVENTIONS.md                         # Naming + layout contract
@@ -531,6 +532,21 @@ dependencies and unchanged evaluation/checkpoint protocol. The historical seed
 
 **Question:** how stable is the published-configuration Leduc Deep CFR reference
 across the same five seeds used for the earlier selected configurations?
+
+### 35. Continue the five paper-derived Deep CFR seeds to 72 active hours
+
+[`experiments/leduc_poker/deep_cfr_paper_fhp_72h_continuation/`](experiments/leduc_poker/deep_cfr_paper_fhp_72h_continuation/README.md)
+
+Resumes the five completed Experiment 34 full learner states to 72 cumulative
+active hours, preserving the original learner, dependencies and evaluation
+schedule. Each seed uses its own concurrent `n2-standard-4` VM (4 vCPUs,
+16 GB RAM, four threads) in Praxis / `us-central1`. Parent checkpoint generations
+and checksums are pinned; the new experiment writes to a separate output prefix
+and retains the 36-hour results. Policy fitting is outside the active clock,
+so the additional stage is expected to take approximately 54 elapsed hours.
+
+**Question:** does the paper-derived reference continue improving beyond 36
+active hours, and is there evidence of flattening by 72 hours?
 
 ## Setup
 

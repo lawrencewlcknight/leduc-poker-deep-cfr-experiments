@@ -1,0 +1,122 @@
+{
+  "parent_experiment_id": 34,
+  "parent_run_id": "exp34-paper-fhp-five-seeds-20261212-010452",
+  "parent_uri": "gs://praxis-citron-391817-leduc-poker-results/exp34-paper-fhp-five-seeds-20261212-010452",
+  "seeds": {
+    "1234": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp34-paper-fhp-five-seeds-20261212-010452/seed_1234/checkpoints/latest.pt#1797246235337004",
+        "generation": "1797246235337004",
+        "size": 387810379,
+        "md5_base64": "tWErcj4VauAz1tlYfkMxUQ=="
+      },
+      "endpoint": {
+        "iteration": 74,
+        "nodes_touched": 32402655,
+        "active_training_seconds": 130936.24932343396,
+        "policy_fitting_seconds": 63711.36495759897,
+        "exploitability": 0.08941729007731171
+      },
+      "metadata_sha256": {
+        "experiment_metadata.json": "5188a18e9f7660284631a299c260f88099352b5a0c53e8d81a75b72a1b5ab09e",
+        "analysis/training_summary.json": "6ef770807663f9cc8e36f3be6fab67aba856ed696b23264a556de0dad1cc5ee4",
+        "cohort.json": "d4fbd5a0eeea88a1d96382a20eacd1c6ae4dea70909489804aa35d2cbf738fe3",
+        "cloud_run_claim.json": "03638d93006bd3c3eb41c26d7e15f6cb1a2a662480eabf6202d920ef57a2a62a",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6"
+      }
+    },
+    "2025": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp34-paper-fhp-five-seeds-20261212-010452/seed_2025/checkpoints/latest.pt#1797246303839900",
+        "generation": "1797246303839900",
+        "size": 379983115,
+        "md5_base64": "JD3JsOregkigWjaEvuiQqA=="
+      },
+      "endpoint": {
+        "iteration": 73,
+        "nodes_touched": 31743746,
+        "active_training_seconds": 130456.4126396929,
+        "policy_fitting_seconds": 64257.94258635302,
+        "exploitability": 0.10106308117972101
+      },
+      "metadata_sha256": {
+        "experiment_metadata.json": "5ab193cae3522f6e5e22797da3070413a39c0d52e5ccce5555295caa2577be20",
+        "analysis/training_summary.json": "39ae306ff62d478abfa081c967ae5e38829eaa02cb9932f3ce2fb9af6e7aa6f0",
+        "cohort.json": "d4fbd5a0eeea88a1d96382a20eacd1c6ae4dea70909489804aa35d2cbf738fe3",
+        "cloud_run_claim.json": "f795bf71fb1c8ae77b0fd18161ddf56172a42e88a5b63ed0a5d6aa261e0af982",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6"
+      }
+    },
+    "16180": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp34-paper-fhp-five-seeds-20261212-010452/seed_16180/checkpoints/latest.pt#1797246320526704",
+        "generation": "1797246320526704",
+        "size": 360585867,
+        "md5_base64": "BIkvynKHkGtBczJF4gaSbQ=="
+      },
+      "endpoint": {
+        "iteration": 69,
+        "nodes_touched": 30109669,
+        "active_training_seconds": 129853.45657291295,
+        "policy_fitting_seconds": 64851.46252983992,
+        "exploitability": 0.10609659049370487
+      },
+      "metadata_sha256": {
+        "experiment_metadata.json": "26a0711bace08943e703a84de80621a86bd51629c6060e32a1447d83f382b23e",
+        "analysis/training_summary.json": "2b6dd67013fe68c8f40115220da9b88a20dcb41b99b2c379f7eaf86b46030b8e",
+        "cohort.json": "d4fbd5a0eeea88a1d96382a20eacd1c6ae4dea70909489804aa35d2cbf738fe3",
+        "cloud_run_claim.json": "e1a5b4d27a3d38c9ae2bacfdccc529582c137734cd88726a0b3426545d942872",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6"
+      }
+    },
+    "27182": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp34-paper-fhp-five-seeds-20261212-010452/seed_27182/checkpoints/latest.pt#1797246796580084",
+        "generation": "1797246796580084",
+        "size": 329183947,
+        "md5_base64": "bBSsQpFRtdQVQeMCJepLGg=="
+      },
+      "endpoint": {
+        "iteration": 63,
+        "nodes_touched": 27296187,
+        "active_training_seconds": 130213.44965897997,
+        "policy_fitting_seconds": 64996.024164718096,
+        "exploitability": 0.1284573996166654
+      },
+      "metadata_sha256": {
+        "experiment_metadata.json": "9cc7ede95038130d9aa5e45b5fc494fefa2fdb0741400c5c178eaaab9105e288",
+        "analysis/training_summary.json": "3ba9fdfba99c0d23ec578cf6eb0a85fb55b61d0a253a7cf6c481bff34a19bce3",
+        "cohort.json": "d4fbd5a0eeea88a1d96382a20eacd1c6ae4dea70909489804aa35d2cbf738fe3",
+        "cloud_run_claim.json": "54456a510780c8225ad0fb0593bb4828b8fe4904527094759ec1ef6d0a01eaf6",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6"
+      }
+    },
+    "31415": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp34-paper-fhp-five-seeds-20261212-010452/seed_31415/checkpoints/latest.pt#1797246442386639",
+        "generation": "1797246442386639",
+        "size": 342384011,
+        "md5_base64": "Ms5VtPFkveDTXnO0Ks99SQ=="
+      },
+      "endpoint": {
+        "iteration": 65,
+        "nodes_touched": 28422979,
+        "active_training_seconds": 129959.50404189494,
+        "policy_fitting_seconds": 64872.97986369704,
+        "exploitability": 0.101940865352055
+      },
+      "metadata_sha256": {
+        "experiment_metadata.json": "ebf20c02a8575c4d15fea6b223382c6f308f9b101993fcf56bfc6a70d83e3c0f",
+        "analysis/training_summary.json": "6077b5d1f267ac239c53fb63e345e725b5b28b7b105281d07339edb6d8cc8cd8",
+        "cohort.json": "d4fbd5a0eeea88a1d96382a20eacd1c6ae4dea70909489804aa35d2cbf738fe3",
+        "cloud_run_claim.json": "833c6e4713bd9d2a9b167a599f808a055b42fc0832a0a395a2c42eeae229e4e0",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6"
+      }
+    }
+  }
+}
