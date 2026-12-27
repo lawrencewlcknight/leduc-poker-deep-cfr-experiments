@@ -34,13 +34,19 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
 
 
+def training_target(cohort, seed):
+    if "target_hours_by_seed" in cohort:
+        return cohort["target_hours_by_seed"][str(seed)]
+    return cohort["training_hours"]
+
+
 def claim_for(cohort, seed, run_id):
-    return {"experiment_id": 35, "cohort_version": cohort["cohort_version"],
+    return {"experiment_id": cohort["experiment_id"], "cohort_version": cohort["cohort_version"],
             "run_id": run_id, "seed": seed, "parent_run_id": cohort["parent_run_id"],
             "original_commit": cohort["original_commit"],
             "machine_type": cohort["machine_type"],
             "torch_num_threads": cohort["torch_num_threads"],
-            "training_hours": cohort["training_hours"],
+            "training_hours": training_target(cohort, seed),
             "source_manifest_sha256": cohort["source_manifest_sha256"]}
 
 
@@ -55,15 +61,22 @@ def validate_state(payload, seed, cohort, endpoint, *, fresh):
             or state["provenance"]["git_commit"] != cohort["original_commit"]
             or state["provenance"]["source_sha256"] != cohort["source_sha256"]):
         raise ValueError("Checkpoint runtime, threads or source identity differs from the reference")
-    if state["requested_training_hours"] not in (36.0, 72.0):
+    parent_hours = cohort.get("parent_training_hours", 36)
+    parent_resumes = endpoint.get("resume_count", 0)
+    target = training_target(cohort, seed)
+    if "additional_active_hours" in cohort:
+        required = endpoint["active_training_seconds"] + cohort["additional_active_hours"] * 3600
+        if not math.isclose(target * 3600, required, rel_tol=0, abs_tol=1e-6):
+            raise ValueError("Cumulative target does not give this seed its full extension")
+    if state["requested_training_hours"] not in (parent_hours, target):
         raise ValueError("Unexpected parent or continuation training budget")
-    if not endpoint["active_training_seconds"] <= state["active_training_seconds"] < 72*3600:
-        raise ValueError("Checkpoint predates the parent endpoint or has already reached 72 hours")
+    if not endpoint["active_training_seconds"] <= state["active_training_seconds"] < target*3600:
+        raise ValueError(f"Checkpoint predates the parent endpoint or has already reached {target} hours")
     if not state["metrics"]:
         raise ValueError("Missing parent evaluation history")
-    if fresh:
-        if state["resume_count"] != 0 or state["requested_training_hours"] != 36:
-            raise ValueError("Initial continuation must start from the completed unresumed cohort")
+    if fresh or state["requested_training_hours"] == parent_hours:
+        if state["resume_count"] != parent_resumes or state["requested_training_hours"] != parent_hours:
+            raise ValueError("Initial continuation must start from the matching completed parent")
         for key in ("active_training_seconds", "policy_fitting_seconds"):
             if not math.isclose(state[key], endpoint[key], rel_tol=0, abs_tol=1e-6):
                 raise ValueError(f"Parent checkpoint endpoint mismatch: {key}")
@@ -72,6 +85,8 @@ def validate_state(payload, seed, cohort, endpoint, *, fresh):
                 raise ValueError(f"Parent checkpoint endpoint mismatch: {key}")
         if not math.isclose(state["metrics"][-1]["exploitability"], endpoint["exploitability"], abs_tol=1e-12):
             raise ValueError("Parent policy metric does not match the analysed endpoint")
+    elif state["resume_count"] <= parent_resumes:
+        raise ValueError("Saved continuation lacks a resume from the parent")
 
 
 def prepare(output, seed, run_id, cohort, manifest, *, resume=False):
@@ -107,18 +122,30 @@ def prepare(output, seed, run_id, cohort, manifest, *, resume=False):
                 "active_training_seconds": payload["run"]["active_training_seconds"]}
     del payload  # Release the full checkpoint before the original trainer loads it.
     if not resume:
-        for relative in [*record["metadata_sha256"], "resource_usage.txt"]:
+        # Nest the preceding stage's own archive before saving its metadata.
+        archive = output / "parent_reference"
+        if archive.is_dir():
+            previous = archive.rename(output / "previous_reference")
+            archive.mkdir()
+            previous.rename(archive / "parent_reference")
+        for relative in set(record["metadata_sha256"]) | {"resource_usage.txt"}:
+            if relative.startswith("parent_reference/"):
+                continue  # Already nested above.
             source = output / relative
             if source.exists():
-                destination = output / "parent_reference" / relative
+                destination = archive / relative
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, destination)
+                if relative in ("analysis/continuation_summary.json", "analysis/training_summary.json"):
+                    source.rename(destination)  # Do not publish stale completion records.
+                else:
+                    shutil.copy2(source, destination)
         # A hard link preserves the imported state when latest.pt is replaced atomically.
-        os.link(checkpoint, output / "checkpoints/end_36h.pt")
+        parent_hours = cohort.get("parent_training_hours", 36)
+        os.link(checkpoint, output / f"checkpoints/end_{parent_hours:g}h.pt")
         write_json(output / "continuation_origin.json", {
             "parent_uri": f"{manifest['parent_uri']}/seed_{seed}",
             "parent_checkpoint": record["checkpoint"], "parent_endpoint": record["endpoint"],
-            "target_training_hours": 72.0, "imported_state": imported})
+            "target_training_hours": expected_claim["training_hours"], "imported_state": imported})
     write_json(output / "cohort.json", cohort)
     write_json(output / "cloud_run_claim.json", expected_claim)
     write_json(output / "continuation_preflight.json", {
@@ -126,15 +153,8 @@ def prepare(output, seed, run_id, cohort, manifest, *, resume=False):
         "source_manifest_sha256": cohort["source_manifest_sha256"]})
 
 
-def report(output, seed, manifest):
-    """Summarise actual threshold crossings without changing the original recorder."""
-    output = Path(output)
-    summary = read_json(output / "analysis/training_summary.json")
-    if (summary["status"] != "complete" or summary["smoke"] or summary["seed"] != seed
-            or summary["requested_training_hours"] != 72 or summary["training_hours"] < 72
-            or summary["resume_count"] < 1):
-        raise ValueError("Continuation did not complete the cumulative 72-hour budget")
-    with (output / "checkpoint_curves.csv").open() as stream:
+def read_curve(path, seed):
+    with path.open() as stream:
         raw = list(csv.DictReader(stream))
     rows = [{key: float(row[key]) for key in
              ("iteration", "nodes_touched", "training_hours", "exploitability", "nash_conv")}
@@ -146,23 +166,60 @@ def report(output, seed, manifest):
                 or not math.isclose(row["nash_conv"], 2*row["exploitability"], abs_tol=1e-12)):
             raise ValueError("Invalid exact evaluation record")
     if any(a["iteration"] >= b["iteration"] or a["training_hours"] >= b["training_hours"]
+           or a["nodes_touched"] >= b["nodes_touched"]
            for a, b in zip(rows, rows[1:])):
         raise ValueError("Checkpoint history must increase without duplicates")
+    return rows
+
+
+def report(output, seed, manifest):
+    """Summarise actual threshold crossings without changing the original recorder."""
+    output = Path(output)
+    summary = read_json(output / "analysis/training_summary.json")
+    parent = manifest["seeds"][str(seed)]["endpoint"]
+    # Experiment 35 used a fixed 72-hour target and its original reporting grid.
+    experiment, parent_hours, target, hours = 35, 36, 72, (36, 48, 60, 66, 72)
+    rows = read_curve(output / "checkpoint_curves.csv", seed)
+    if manifest["parent_experiment_id"] == 35:
+        cohort = read_json(output / "cohort.json")
+        claim = read_json(output / "cloud_run_claim.json")
+        if (cohort["experiment_id"] != 36 or cohort["parent_run_id"] != manifest["parent_run_id"]
+                or claim != claim_for(cohort, seed, claim["run_id"])):
+            raise ValueError("Wrong continuation identity")
+        experiment, parent_hours = cohort["experiment_id"], cohort["parent_training_hours"]
+        target, hours = training_target(cohort, seed), cohort["reporting_hours"]
+        history = output / "parent_reference/checkpoint_curves.csv"
+        if digest(history).hex() != manifest["seeds"][str(seed)]["metadata_sha256"]["checkpoint_curves.csv"]:
+            raise ValueError("Archived parent curve changed")
+        original = read_curve(history, seed)
+        if rows[:len(original)] != original:
+            raise ValueError("The continuation changed the parent evaluation history")
+        if (any(rows[-1][k] != summary[k] for k in rows[-1])
+                or not math.isclose(summary["training_hours"] * 3600, summary["active_training_seconds"])
+                or summary["active_training_seconds"] < parent["active_training_seconds"]
+                + cohort["additional_active_hours"] * 3600):
+            raise ValueError("Endpoint must cover the full extension and match the last recorded policy")
+    if (summary["status"] != "complete" or summary["smoke"] or summary["seed"] != seed
+            or summary["requested_training_hours"] != target or summary["training_hours"] < target
+            or summary["resume_count"] <= parent.get("resume_count", 0)):
+        raise ValueError("Continuation did not complete its cumulative active training budget")
     if not math.isclose(rows[-1]["exploitability"], summary["exploitability"], abs_tol=1e-12):
         raise ValueError("Endpoint does not match the final policy")
-    milestones = {str(h): next(row for row in rows if row["training_hours"] >= h)
-                  for h in (36, 48, 60, 66, 72)}
-    parent = manifest["seeds"][str(seed)]["endpoint"]
-    if (int(milestones["36"]["iteration"]) != parent["iteration"]
-            or not math.isclose(milestones["36"]["exploitability"], parent["exploitability"], abs_tol=1e-12)):
-        raise ValueError("The original 36-hour policy was not retained")
-    result = {"experiment_id": 35, "seed": seed, "status": "complete",
+    milestones = {str(h): next(row for row in rows if row["training_hours"] >= h) for h in hours}
+    initial = milestones[str(parent_hours)]
+    if (initial["iteration"] != parent["iteration"]
+            or not math.isclose(initial["exploitability"], parent["exploitability"], abs_tol=1e-12)):
+        raise ValueError(f"The original {parent_hours}-hour policy was not retained")
+    result = {"experiment_id": experiment, "seed": seed, "status": "complete",
               "parent_run_id": manifest["parent_run_id"], "milestones": milestones,
               "endpoint": summary,
               "additional_active_hours": (summary["active_training_seconds"]-parent["active_training_seconds"])/3600,
               "additional_policy_fitting_hours": (summary["policy_fitting_seconds"]-parent["policy_fitting_seconds"])/3600,
               "metric": "Exact NashConv/2 in native Leduc ante units",
               "selection": "First checkpoint crossing each threshold; final scheduled policy is primary"}
+    if experiment == 36:
+        result["run_id"] = claim["run_id"]
+        result["source_manifest_sha256"] = cohort["source_manifest_sha256"]
     write_json(output / "analysis/continuation_summary.json", result)
     return result
 

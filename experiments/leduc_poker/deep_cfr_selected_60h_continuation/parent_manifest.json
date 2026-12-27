@@ -1,0 +1,143 @@
+{
+  "parent_experiment_id": 33,
+  "parent_run_id": "exp33-compact36h-160c51c-r1",
+  "parent_uri": "gs://praxis-citron-391817-leduc-poker-results/exp33-compact36h-160c51c-r1/train",
+  "source": {
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp33-compact36h-160c51c-r1/source/source.tar.gz#1797118717322529",
+    "size": 404750,
+    "md5_base64": "pDUGYKSBujeVR8/8Z02GoA==",
+    "sha256": "bf41b6a89d95de815825ab87f7b0562b0ab525c655c1f9bd57b426a681bcc940"
+  },
+  "seeds": {
+    "1234": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp33-compact36h-160c51c-r1/train/seed_1234/checkpoints/latest.pt#1797250420608030",
+        "size": 2160173963,
+        "md5_base64": "n2HXWhUiEWvgmuIhao/pqg=="
+      },
+      "metadata_sha256": {
+        "checkpoint_curves.csv": "ac9b3f50bc698cfc6bc1dbb620be98e3c490aa69719c01e5969e528c0a1b02e1",
+        "checkpoints/latest.json": "4b7e8a7d9fb9dcb942dab1c6b5c1a7920047e5798653b9ea4e4db86e1f26040c",
+        "cloud_run_claim.txt": "a883dafc480d466ee04e0d6da986bd78eb1fdd2178d04693723da3a8f95d42f4",
+        "environment_requirements.txt": "d36e3d0ecbf5e5a61b9d4846ab6711b25bcdd1111af2a0663b7f00ab846bdfdb",
+        "experiment33_source_manifest.json": "ffb4f140e60e8744a2192d292231481f59a83d2dd8fd619b760bd261e547402c",
+        "experiment_metadata.json": "cd236b47f6f48ca8658e56898cc0c128711063575fb6154072331bd38655de7d",
+        "memory_usage.jsonl": "21c2df83b4ba39d8208639c467a56d0b3b1ac7e7058056bbbf1e033a3be99a96",
+        "policy_inventory.json": "12073a7d857e3e40c77d2ed5059c566c8d6c23e1255a9c41f74e05113dc06414",
+        "resource_usage.txt": "4f4b4b66bad09818efb3543eb1a08fbe217b7936be874c9716c1c7c49babf55b",
+        "training_summary.json": "4b7e8a7d9fb9dcb942dab1c6b5c1a7920047e5798653b9ea4e4db86e1f26040c"
+      },
+      "endpoint": {
+        "iteration": 9650,
+        "nodes_touched": 136722439,
+        "training_hours": 36.144320877163345,
+        "exploitability": 0.051147677389703716,
+        "policy_training_events": 965
+      }
+    },
+    "2025": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp33-compact36h-160c51c-r1/train/seed_2025/checkpoints/latest.pt#1797250385891850",
+        "size": 2160519179,
+        "md5_base64": "iu4qWwKn0rA8+VU/yrw5Jg=="
+      },
+      "metadata_sha256": {
+        "checkpoint_curves.csv": "c250e3f112058743325afc92c51b58a651d615abe450f58c677074b1bb13703a",
+        "checkpoints/latest.json": "0cd9f3bd25011cddc3c9b97e14ae1323fa1bfcd4ef54605ddd6d446b3c707a6f",
+        "cloud_run_claim.txt": "a73f6733daf7643005185abe55e2eaef13f6b551610f344e6e72cf1aa7a10e2a",
+        "environment_requirements.txt": "d36e3d0ecbf5e5a61b9d4846ab6711b25bcdd1111af2a0663b7f00ab846bdfdb",
+        "experiment33_source_manifest.json": "ffb4f140e60e8744a2192d292231481f59a83d2dd8fd619b760bd261e547402c",
+        "experiment_metadata.json": "e36e2214ebb8fe41be26061f265e9b736e377c234431446038bb316c2cdb7cb1",
+        "memory_usage.jsonl": "fa6e7cce13faff07eb43cd5b2d0b28b5f7110523044d36f49aecc44e6823a818",
+        "policy_inventory.json": "189b177e91228b89fbfec1dd8d3c4d696b510eb4b367d85594bcecf126fd990a",
+        "resource_usage.txt": "438798358091d27225377c8b608ce5eeb42620d9e2cf90c05d1c5835f2ffeb8e",
+        "training_summary.json": "0cd9f3bd25011cddc3c9b97e14ae1323fa1bfcd4ef54605ddd6d446b3c707a6f"
+      },
+      "endpoint": {
+        "iteration": 9450,
+        "nodes_touched": 133700304,
+        "training_hours": 36.123743877090284,
+        "exploitability": 0.05569090485006993,
+        "policy_training_events": 945
+      }
+    },
+    "31415": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp33-compact36h-160c51c-r1/train/seed_31415/checkpoints/latest.pt#1797250688686180",
+        "size": 2160169035,
+        "md5_base64": "DQkQp+s39idAd1fZeiwzYA=="
+      },
+      "metadata_sha256": {
+        "checkpoint_curves.csv": "8caf254dee60e65747543384ae5f1a5e3facdcbbf7162154decacabf7105c889",
+        "checkpoints/latest.json": "685b62897ff33e60a64bb6e5b74012f0d2c40ba6dd5040c44227e91048a71142",
+        "cloud_run_claim.txt": "e241f334cd3f069d05b05e04f8de6d91f9e1cc23ab3e816a8291e325bd5f73ae",
+        "environment_requirements.txt": "d36e3d0ecbf5e5a61b9d4846ab6711b25bcdd1111af2a0663b7f00ab846bdfdb",
+        "experiment33_source_manifest.json": "ffb4f140e60e8744a2192d292231481f59a83d2dd8fd619b760bd261e547402c",
+        "experiment_metadata.json": "8c8307aafd6b9579646f1b7a1c5013b3510f84616b899f0b148b25edb6a5c594",
+        "memory_usage.jsonl": "380d4beb402835e7ac4d0acb22143d3586008d6a85398b06fad08047b5a256a9",
+        "policy_inventory.json": "482c10610a97a449093bac7a98020a61cee5ee6513da67f16d15c2dc6029fd60",
+        "resource_usage.txt": "7039b548ac789e49be68c0326282c737f731b6938eec9d2848c1423e81464575",
+        "training_summary.json": "685b62897ff33e60a64bb6e5b74012f0d2c40ba6dd5040c44227e91048a71142"
+      },
+      "endpoint": {
+        "iteration": 9450,
+        "nodes_touched": 133704376,
+        "training_hours": 36.18533193661971,
+        "exploitability": 0.051170357700517685,
+        "policy_training_events": 945
+      }
+    },
+    "27182": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp33-compact36h-160c51c-r1/train/seed_27182/checkpoints/latest.pt#1797250475582367",
+        "size": 2160631563,
+        "md5_base64": "Cofe8K0EwHiEJDEH9lbBKA=="
+      },
+      "metadata_sha256": {
+        "checkpoint_curves.csv": "b6582115b0aeb8460e0d77b171b3688ccfb02322bb7f39b54dd1f58e1a734cae",
+        "checkpoints/latest.json": "8fd9be1e0a8cc2e85b30fe586a293e552e802d8e5b8dcd6ecc75ed59bfa6ffc0",
+        "cloud_run_claim.txt": "485b110e65b98d6d11d2727f75cdef7537a8389eded4a6efb0871f14f1cf831d",
+        "environment_requirements.txt": "d36e3d0ecbf5e5a61b9d4846ab6711b25bcdd1111af2a0663b7f00ab846bdfdb",
+        "experiment33_source_manifest.json": "ffb4f140e60e8744a2192d292231481f59a83d2dd8fd619b760bd261e547402c",
+        "experiment_metadata.json": "e019abbde60c2141e345e61d8e427db43442b4d5be053d15860cd2db8819fb9f",
+        "memory_usage.jsonl": "1d09be60e5883d046cfe31fcadaf949e4af70e25085776bbc625bfa0aa98151f",
+        "policy_inventory.json": "f25e37f11e6269a89a48e440c17291cca5a36406abfa59c68c108360b9dd7b39",
+        "resource_usage.txt": "ab16cf3404f1438cf41d4ad73c401670cd3b590c832e7fd79b06322161d51bc5",
+        "training_summary.json": "8fd9be1e0a8cc2e85b30fe586a293e552e802d8e5b8dcd6ecc75ed59bfa6ffc0"
+      },
+      "endpoint": {
+        "iteration": 8950,
+        "nodes_touched": 127085942,
+        "training_hours": 36.13723120139584,
+        "exploitability": 0.058104405051707164,
+        "policy_training_events": 895
+      }
+    },
+    "16180": {
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp33-compact36h-160c51c-r1/train/seed_16180/checkpoints/latest.pt#1797250441231280",
+        "size": 2160205579,
+        "md5_base64": "+mNSDo8DXKgLb9/TNwxIHA=="
+      },
+      "metadata_sha256": {
+        "checkpoint_curves.csv": "19548933364b18bd70806d8a047c0a5558a3eb4c172780cc2cfa5b4020cb6b07",
+        "checkpoints/latest.json": "f45642147f55c74bf2544a9ea4872c49bb29197546c4844d18f9ff76085e9a69",
+        "cloud_run_claim.txt": "a491e530d92553b1ec4ec0da0a13b77c3a7571612f4ce48afb8a8e79003374d6",
+        "environment_requirements.txt": "d36e3d0ecbf5e5a61b9d4846ab6711b25bcdd1111af2a0663b7f00ab846bdfdb",
+        "experiment33_source_manifest.json": "ffb4f140e60e8744a2192d292231481f59a83d2dd8fd619b760bd261e547402c",
+        "experiment_metadata.json": "78a3920b66d39b46faae5c67850f9ba17a364451a11c68adb59e019c4687aa8f",
+        "memory_usage.jsonl": "8d1e1da47f832ec7193ecb25a2df9db838db4f1d40503697be6d85b994440aa4",
+        "policy_inventory.json": "a02b8e8561cc2303a5a7bf86e1d34a0d7e62a994effa472552c582936bec2882",
+        "resource_usage.txt": "a4a1606857e08aaacc7c3b36a0a3a7f5baea288b0710cf8ee5d429ceb3a7fd1d",
+        "training_summary.json": "f45642147f55c74bf2544a9ea4872c49bb29197546c4844d18f9ff76085e9a69"
+      },
+      "endpoint": {
+        "iteration": 9700,
+        "nodes_touched": 137264382,
+        "training_hours": 36.13367887950751,
+        "exploitability": 0.053411947548547486,
+        "policy_training_events": 970
+      }
+    }
+  }
+}

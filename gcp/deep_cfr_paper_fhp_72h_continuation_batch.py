@@ -18,41 +18,51 @@ from experiments.leduc_poker.deep_cfr_paper_fhp_72h_continuation import config
 from gcp.deep_cfr_paper_fhp_36h_batch import parse_seeds
 
 
-def build_job(args):
-    parent = config.parent
-    seeds = config.SEEDS if args.seeds is None else args.seeds
-    if not seeds or len(set(seeds)) != len(seeds) or any(s not in config.SEEDS for s in seeds):
+def build_job(args, *, stage=config):
+    """Build either continuation using the same pinned reference bootstrap."""
+    parent = stage.parent
+    prefix = f"exp{stage.EXPERIMENT_ID}"
+    seeds = stage.SEEDS if args.seeds is None else args.seeds
+    if not seeds or len(set(seeds)) != len(seeds) or any(s not in stage.SEEDS for s in seeds):
         raise ValueError("Use unique seeds from the completed five-seed cohort")
-    if not args.resume and set(seeds) != set(config.SEEDS):
+    if not args.resume and set(seeds) != set(stage.SEEDS):
         raise ValueError("Initial continuation requires all five seeds; subsets are for recovery")
-    if not re.fullmatch(r"exp35-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", args.run_id) or len(args.run_id) > 55:
-        raise ValueError("Use a new exp35- run ID of at most 55 lowercase letters, digits and hyphens")
-    config.parent_manifest()  # Reject unintended changes to the pinned parent cohort.
+    if not re.fullmatch(rf"{prefix}-[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", args.run_id) or len(args.run_id) > 55:
+        raise ValueError(f"Use a new {prefix}- run ID of at most 55 lowercase letters, digits and hyphens")
+    source = stage.parent_manifest()
     lock = parent.REFERENCE_ENVIRONMENT_PATH.read_text()
     if hashlib.sha256(lock.encode()).hexdigest() != parent.REFERENCE_ENVIRONMENT_SHA256:
         raise ValueError("Original dependency lock changed")
     worker = Path(config.__file__).with_name("worker.py").read_text()
     reference = Path(verify_reference.__file__).read_text()
-    cohort = json.dumps(config.cohort_metadata(), indent=2)
-    manifest = config.MANIFEST_PATH.read_text().rstrip()
+    metadata = stage.cohort_metadata()
+    cohort = json.dumps(metadata, indent=2)
+    target_setup = ""
+    if "target_hours_by_seed" in metadata:
+        targets = " ".join(str(metadata["target_hours_by_seed"][str(s)]) for s in seeds)
+        target_setup = f"TARGETS=({targets})\n"
+        training_hours = '"${TARGETS[$TASK_INDEX]}"'
+    else:
+        training_hours = str(stage.TRAINING_HOURS)
+    manifest = stage.MANIFEST_PATH.read_text().rstrip()
     q = shlex.quote
     script = f'''#!/usr/bin/env bash
 set -Eeuo pipefail
 export DEBIAN_FRONTEND=noninteractive PYTHONUNBUFFERED=1 PYTHONFAULTHANDLER=1
 export CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
-export MPLCONFIGDIR=/tmp/exp35-matplotlib PIP_CACHE_DIR=/tmp/exp35-pip-cache
+export MPLCONFIGDIR=/tmp/{prefix}-matplotlib PIP_CACHE_DIR=/tmp/{prefix}-pip-cache
 SEEDS=({' '.join(map(str, seeds))})
-TASK_INDEX="${{BATCH_TASK_INDEX:-0}}"
+{target_setup}TASK_INDEX="${{BATCH_TASK_INDEX:-0}}"
 if [[ ! "$TASK_INDEX" =~ ^[0-9]+$ ]] || (( TASK_INDEX >= ${{#SEEDS[@]}} )); then
   echo "Invalid Batch task index: $TASK_INDEX" >&2
   exit 2
 fi
 SEED="${{SEEDS[$TASK_INDEX]}}"
 RUN_ID={q(args.run_id)}
-WORK_ROOT="/workspace/exp35-$TASK_INDEX-${{BATCH_TASK_RETRY_ATTEMPT:-0}}"
+WORK_ROOT="/workspace/{prefix}-$TASK_INDEX-${{BATCH_TASK_RETRY_ATTEMPT:-0}}"
 REPOSITORY="$WORK_ROOT/repository"
 OUTPUT_DIR="$WORK_ROOT/output"
-PARENT_SEED={q(parent.BUCKET_ROOT + '/' + config.PARENT_RUN_ID)}/seed_$SEED
+PARENT_SEED={q(parent.BUCKET_ROOT + '/' + stage.PARENT_RUN_ID)}/seed_$SEED
 REMOTE_TASK={q(parent.BUCKET_ROOT)}/$RUN_ID/seed_$SEED
 mkdir -p "$WORK_ROOT" "$MPLCONFIGDIR" "$PIP_CACHE_DIR"
 if command -v sudo >/dev/null 2>&1; then SUDO=sudo; else SUDO=; fi
@@ -65,21 +75,21 @@ unset PYTHONHOME PYTHONPATH __PYVENV_LAUNCHER__
 /usr/bin/python3 -m venv --copies "$WORK_ROOT/venv"
 source "$WORK_ROOT/venv/bin/activate"
 cd "$REPOSITORY"
-cat > "$WORK_ROOT/worker.py" <<'EXP35_WORKER'
+cat > "$WORK_ROOT/worker.py" <<'CONTINUATION_WORKER'
 {worker.rstrip()}
-EXP35_WORKER
-cat > "$WORK_ROOT/reference_runtime.py" <<'EXP35_RUNTIME'
+CONTINUATION_WORKER
+cat > "$WORK_ROOT/reference_runtime.py" <<'CONTINUATION_RUNTIME'
 {reference.rstrip()}
-EXP35_RUNTIME
-cat > "$WORK_ROOT/cohort.json" <<'EXP35_COHORT'
+CONTINUATION_RUNTIME
+cat > "$WORK_ROOT/cohort.json" <<'CONTINUATION_COHORT'
 {cohort}
-EXP35_COHORT
-cat > "$WORK_ROOT/parent_manifest.json" <<'EXP35_MANIFEST'
+CONTINUATION_COHORT
+cat > "$WORK_ROOT/parent_manifest.json" <<'CONTINUATION_MANIFEST'
 {manifest}
-EXP35_MANIFEST
-cat > "$WORK_ROOT/reference_environment_requirements.txt" <<'EXP35_LOCK'
+CONTINUATION_MANIFEST
+cat > "$WORK_ROOT/reference_environment_requirements.txt" <<'CONTINUATION_LOCK'
 {lock.rstrip()}
-EXP35_LOCK
+CONTINUATION_LOCK
 python -m pip install --upgrade pip setuptools wheel
 python -m pip install --no-cache-dir --no-build-isolation \\
   --extra-index-url https://download.pytorch.org/whl/cpu \\
@@ -123,7 +133,7 @@ trap publish_on_exit EXIT
 /usr/bin/time -v -o "$OUTPUT_DIR/resource_usage.txt" \\
   python -m {parent.TRAINING_MODULE} train \\
   --output-dir "$OUTPUT_DIR" --seed "$SEED" --resume \\
-  --training-hours {config.TRAINING_HOURS} --device cpu --torch-num-threads 4 \\
+  --training-hours {training_hours} --device cpu --torch-num-threads 4 \\
   --sync-uri "$REMOTE_TASK"
 python "$WORK_ROOT/worker.py" report --manifest "$WORK_ROOT/parent_manifest.json" \\
   --output "$OUTPUT_DIR" --seed "$SEED"
@@ -134,7 +144,7 @@ python "$WORK_ROOT/worker.py" report --manifest "$WORK_ROOT/parent_manifest.json
                             "runnables": [{"script": {"text": script}}],
                             "computeResource": {"cpuMilli": 4000, "memoryMib": 16000},
                             "maxRetryCount": 0,
-                            "maxRunDuration": f"{config.MAX_WALL_HOURS * 3600}s"}}],
+                            "maxRunDuration": f"{stage.MAX_WALL_HOURS * 3600}s"}}],
         "allocationPolicy": {
             "location": {"allowedLocations": [f"regions/{parent.REGION}"]},
             "serviceAccount": {"email": parent.SERVICE_ACCOUNT},
@@ -142,32 +152,35 @@ python "$WORK_ROOT/worker.py" report --manifest "$WORK_ROOT/parent_manifest.json
                 "machineType": parent.MACHINE_TYPE, "provisioningModel": "STANDARD",
                 "bootDisk": {"sizeGb": 200, "type": "pd-balanced", "image": parent.BOOT_IMAGE}}}]},
         "logsPolicy": {"destination": "CLOUD_LOGGING"},
-        "labels": {"experiment": "deep-cfr-exp35-72h", "parent": "deep-cfr-exp34", "stage": "train"},
+        "labels": {"experiment": f"deep-cfr-{prefix}-{stage.TRAINING_HOURS:g}h",
+                   "parent": f"deep-cfr-exp{source['parent_experiment_id']}", "stage": "train"},
     }
 
 
-def make_parser():
-    parser = argparse.ArgumentParser(description=__doc__)
+def make_parser(description=__doc__):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--resume", action="store_true",
-                        help="Recover this Experiment 35 run from its own latest checkpoints")
+                        help="Recover this continuation from its own latest checkpoints")
     parser.add_argument("--seeds", type=parse_seeds,
                         help="All five by default; subsets allowed only for recovery")
     return parser
 
 
-def main(argv=None):
-    parser = make_parser()
+def main(argv=None, *, stage=config, description=__doc__):
+    parser = make_parser(description)
     args = parser.parse_args(argv)
     try:
-        job = build_job(args)
+        job = build_job(args, stage=stage)
     except ValueError as exc:
         parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(job, indent=2) + "\n")
     count = job["taskGroups"][0]["taskCount"]
-    print(f"Prepared Experiment 35: {args.output}; {count} seeds, 72-hour cumulative targets, no job submitted.")
+    print(f"Prepared Experiment {stage.EXPERIMENT_ID}: {args.output}; {count} seeds, no job submitted.")
+    if hasattr(stage, "ADDITIONAL_HOURS"):
+        print(f"Each seed resumes for {stage.ADDITIONAL_HOURS} additional active hours.")
 
 
 if __name__ == "__main__":

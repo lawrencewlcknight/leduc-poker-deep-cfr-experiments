@@ -8,7 +8,8 @@ The repository is organised so that each experiment can be run independently whi
 
 New cloud experiments must run in project `praxis-citron-391817`, region
 `us-central1`. Use the project's `leduc-experiment-runner` service account and
-`gs://praxis-citron-391817-leduc-poker-results` bucket. The
+`gs://praxis-citron-391817-leduc-poker-results` bucket in `europe-west1`.
+Verify the regional bucket location separately from the Batch location. The
 [Experiment 33 launch instructions](experiments/leduc_poker/deep_cfr_selected_36h/README.md#cloud-execution)
 include the explicit project and region flags.
 
@@ -172,7 +173,9 @@ include the explicit project and region flags.
 │           └── README.md
 │       ├── deep_cfr_selected_36h/                    # Experiment 33
 │       ├── deep_cfr_paper_fhp_36h_additional_seeds/   # Experiment 34
-│       └── deep_cfr_paper_fhp_72h_continuation/      # Experiment 35
+│       ├── deep_cfr_paper_fhp_72h_continuation/      # Experiment 35
+│       ├── deep_cfr_paper_fhp_96h_continuation/      # Experiment 36
+│       └── deep_cfr_selected_60h_continuation/       # Experiment 37
 ├── tests/                                            # pytest suite
 ├── docs/
 │   └── OUTPUT_CONVENTIONS.md                         # Naming + layout contract
@@ -547,6 +550,35 @@ so the additional stage is expected to take approximately 54 elapsed hours.
 
 **Question:** does the paper-derived reference continue improving beyond 36
 active hours, and is there evidence of flattening by 72 hours?
+
+### 36. Continue the five paper-derived Deep CFR seeds for another 24 active hours
+
+[`experiments/leduc_poker/deep_cfr_paper_fhp_96h_continuation/`](experiments/leduc_poker/deep_cfr_paper_fhp_96h_continuation/README.md)
+
+Each seed resumes its full Experiment 35 checkpoint on a separate
+`n2-standard-4` VM in Praxis / `us-central1`. The new stage measures
+exploitability at 96 cumulative active hours and at the first complete iteration
+after each learner has received 24 more active hours. It tests whether the
+apparent late plateau persists. Results go to a new prefix in `europe-west1`.
+
+### 37. Continue the selected Leduc Deep CFR configuration for another 24 hours
+
+[`experiments/leduc_poker/deep_cfr_selected_60h_continuation/`](experiments/leduc_poker/deep_cfr_selected_60h_continuation/README.md)
+
+Each of the five Experiment 33 learners resumes from its own full checkpoint
+on a separate `n2-standard-4` VM in Praxis / `us-central1`. The experiment
+compares exploitability at 36 and 60 solver hours and at the end of each
+seed's additional 24 hours. The solver clock includes scheduled policy
+fitting and evaluation. Results go to a new prefix in `europe-west1`.
+
+### Launch Experiments 36 and 37 together
+
+From the repository root, run `bash gcp/launch_exp36_exp37.sh --submit` once.
+This prepares both configurations, checks the bucket location and submits
+two paid Batch jobs with five VMs each. The launcher prints both job IDs.
+Run without `--submit` to generate the files offline. Each invocation
+generates new timestamped IDs. If only one job starts, check both IDs and
+submit only the missing job using the saved configuration.
 
 ## Setup
 
