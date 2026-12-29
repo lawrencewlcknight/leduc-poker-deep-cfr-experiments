@@ -1,0 +1,172 @@
+{
+  "parent_experiment_id": 36,
+  "parent_run_id": "exp36-paper-fhp96h-20261227-225651",
+  "parent_uri": "gs://praxis-citron-391817-leduc-poker-results/exp36-paper-fhp96h-20261227-225651",
+  "seeds": {
+    "1234": {
+      "metadata_sha256": {
+        "experiment_metadata.json": "f037d4fdae8d7edce830067d2816b828ad88f4cfd6d29ac3ecdc6458022ee1aa",
+        "cohort.json": "81e5147a7c2fa27ac8ca9635f1d81b7d4b9f7efca259979042a9203f1cbae4c5",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "analysis/continuation_summary.json": "b2631b0f0477c57dd97f24deff714600a3f440570122d4f0cb4b99d0f68d3573",
+        "checkpoint_curves.csv": "7509e5f8eb40c44ca0ea2f82fcd2db03d1d6f635064b3fea525082f8da87bc3a",
+        "analysis/iteration_metrics.csv": "617d042d87538275facdfcb3528639ad4eee006e8580ffa6660a8a28854708b0",
+        "resource_usage.txt": "b1a840a501902ecd1446f298cd80eaae0818ae6ed73d07c8bfe9a0a7904eebce",
+        "parent_manifest.json": "06442216dd19237edcadbfcb364625cc2b1d4d7ebbe3dd746c0695d68bb6864c",
+        "analysis/training_summary.json": "d126545bcd817a8f9d1726f67022be5682c129fe96a10406da8c3106d8110457",
+        "cloud_run_claim.json": "ee5ad5937a327ce565e315a7456a74c3477d0336ccc5b514ed74e09118ad84b7",
+        "continuation_origin.json": "63cfc81c74485fc2e47f76b7a2e71a56b4e029f4a9616cc58eec9cee8f3ec8e4",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6",
+        "parent_reference/resource_usage.txt": "f0e26ae23b67abe523d9e4ca49b3a26ae96d77c7b78c929a07bcb0ae604099aa",
+        "parent_reference/parent_reference/resource_usage.txt": "d12607c695ac6f5f48cab118384105d95b5e04a1cd125d5e7921ac88fab0b78b"
+      },
+      "endpoint": {
+        "iteration": 182,
+        "nodes_touched": 79928396,
+        "active_training_seconds": 346073.22057941416,
+        "policy_fitting_seconds": 171043.17497473292,
+        "exploitability": 0.07368041536276226,
+        "resume_count": 2,
+        "requested_training_hours": 96.09978894050612
+      },
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp36-paper-fhp96h-20261227-225651/seed_1234/checkpoints/latest.pt#1798542579221630",
+        "generation": "1798542579221630",
+        "size": 944362379,
+        "md5_base64": "xBFb9PchHl2//3pFY++fiA=="
+      }
+    },
+    "2025": {
+      "metadata_sha256": {
+        "experiment_metadata.json": "9892b1ecf39cf4b2e85df79d8e269ded9120d7e4019f14d9b3832d4928c3de07",
+        "cohort.json": "81e5147a7c2fa27ac8ca9635f1d81b7d4b9f7efca259979042a9203f1cbae4c5",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "analysis/continuation_summary.json": "9f0c8460c67535be88aada475a4b0076d6f94c7532c3358e247959bcf49389ac",
+        "checkpoint_curves.csv": "d1bb20934754460db6f6ee3b5054d0f79dc5db96c90f46aca132403fb74337ad",
+        "analysis/iteration_metrics.csv": "865705add34492df3d01a0e59d36f671335733b59a9038f79c0dd02c57368ac4",
+        "resource_usage.txt": "b110f543e9f68257751208317f6e90c96b9519798035621d54f1fd0ada1b9648",
+        "parent_manifest.json": "06442216dd19237edcadbfcb364625cc2b1d4d7ebbe3dd746c0695d68bb6864c",
+        "analysis/training_summary.json": "1bb65512a66dcaaa801671c0c6b3c27e4c74e724ddf90289ce8ab1ed89b26264",
+        "cloud_run_claim.json": "3bba9edfee5ee68b41de4aacc951dcc87157a43acae48444d4d8d9d5edb120e7",
+        "continuation_origin.json": "82011eeca4f55adf6f78b96452fb5a027ae701ecdc4064917ca5b226e28fa68a",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6",
+        "parent_reference/resource_usage.txt": "4f7dac55ae6fa3fd6f687851da14e6ee584659b852da92bb2979e06d35bff7b5",
+        "parent_reference/parent_reference/resource_usage.txt": "883e8ea9ba737de1c488a07cac479d66175579fcff3ca213fe6e9d5726d39cd5"
+      },
+      "endpoint": {
+        "iteration": 184,
+        "nodes_touched": 80711805,
+        "active_training_seconds": 348891.3697393679,
+        "policy_fitting_seconds": 173118.73960114905,
+        "exploitability": 0.08075281039969313,
+        "resume_count": 2,
+        "requested_training_hours": 96.42664793792966
+      },
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp36-paper-fhp96h-20261227-225651/seed_2025/checkpoints/latest.pt#1798545091759090",
+        "generation": "1798545091759090",
+        "size": 953266187,
+        "md5_base64": "E0dDfOG0VOENTaPg2/oKLw=="
+      }
+    },
+    "31415": {
+      "metadata_sha256": {
+        "experiment_metadata.json": "1a9d5e342181081e051997d8514fc98f32bcdee3c56c3be0f468cc247dcb7910",
+        "cohort.json": "81e5147a7c2fa27ac8ca9635f1d81b7d4b9f7efca259979042a9203f1cbae4c5",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "analysis/continuation_summary.json": "94fdf426b8e227a9f6a6558bdcefb00b69cc01dd61ac74d70fdc76153f4417e8",
+        "checkpoint_curves.csv": "121ee495d17647dfa6df6192d28be9cb45b687a021522ab518a3f06f5a48b4b9",
+        "analysis/iteration_metrics.csv": "b4dfd6bde5c2247f133ffd2385c7ba96234bcd966beea7128b04e68177b16ae8",
+        "resource_usage.txt": "c8efa6ffd8b8ee9356d5b492688e727cbe173551015ffa6b7f8da22a0bb32929",
+        "parent_manifest.json": "06442216dd19237edcadbfcb364625cc2b1d4d7ebbe3dd746c0695d68bb6864c",
+        "analysis/training_summary.json": "61b2b56af465e2b505f23d0d3bf2ffe035ba72196c03021e22464575c659128b",
+        "cloud_run_claim.json": "9fb1c4f5a85315e115bf328d0195ad297f26dbece8200497ef15f798a2e25228",
+        "continuation_origin.json": "71be6a9d1d42f2a63ed59330e4f2c564b9fd5b7df34bedc8f62fb2475e43d9b3",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6",
+        "parent_reference/resource_usage.txt": "3dbdf9bcfea35560d39babdae0e1a38b222e4cdb51c10e73aa74e0f3029b55a8",
+        "parent_reference/parent_reference/resource_usage.txt": "2a7d22ad73a24b2252508f34e744d6c52458a1366a21ceb214ac108c9d8b0e9d"
+      },
+      "endpoint": {
+        "iteration": 178,
+        "nodes_touched": 77853520,
+        "active_training_seconds": 347232.88904027105,
+        "policy_fitting_seconds": 173082.85822046798,
+        "exploitability": 0.06736711686251978,
+        "resume_count": 2,
+        "requested_training_hours": 96.39226760764471
+      },
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp36-paper-fhp96h-20261227-225651/seed_31415/checkpoints/latest.pt#1798542535918114",
+        "generation": "1798542535918114",
+        "size": 919590987,
+        "md5_base64": "b5mIs3rWmw6d+ZjRjYHqPw=="
+      }
+    },
+    "27182": {
+      "metadata_sha256": {
+        "experiment_metadata.json": "ab6df0a15c67ba430fe2ae558e97df359e3d0937a7bf37433cd16c43257ea10b",
+        "cohort.json": "81e5147a7c2fa27ac8ca9635f1d81b7d4b9f7efca259979042a9203f1cbae4c5",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "analysis/continuation_summary.json": "be09a389923635a3abf424ee5c931afebf93b433bf309ee2d14c85eee701c0f8",
+        "checkpoint_curves.csv": "2cbf3eda40f1e43d423f6e98bf3b060f73e823f30bfc3fdabe2726c5efb94f1c",
+        "analysis/iteration_metrics.csv": "2b528a00cdb13d67915709c58f2c9d0bbe482c0c35f777c8f4f57d4644ba5fcb",
+        "resource_usage.txt": "9c2fb7a1752d1025327e2373235f1bbb3dee7428dad517cd4e950fa3255733c7",
+        "parent_manifest.json": "06442216dd19237edcadbfcb364625cc2b1d4d7ebbe3dd746c0695d68bb6864c",
+        "analysis/training_summary.json": "8e73d00ba3dca23c9e4b85de68774a4b388c7e31f23daa77e7fcd6a2adb0c981",
+        "cloud_run_claim.json": "4d98093f64ff1276e078161b076e756ceaca2886c84cf5c02a859f0dde0a4bd4",
+        "continuation_origin.json": "af78a3b36478e71885394a249e9cb0bfce883aa891a568e767c5ed128f0940b2",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6",
+        "parent_reference/resource_usage.txt": "a7753fbefed76ba8879cb4978a308b9fdab51d991a3698fef3ab209b41d04409",
+        "parent_reference/parent_reference/resource_usage.txt": "b0eec4c6017e523cfb5b046e305d0682f41f7815b4c66f51354c1cba989e8a2d"
+      },
+      "endpoint": {
+        "iteration": 172,
+        "nodes_touched": 75393680,
+        "active_training_seconds": 347052.79024616006,
+        "policy_fitting_seconds": 173429.8553142203,
+        "exploitability": 0.061455161945936185,
+        "resume_count": 2,
+        "requested_training_hours": 96.1141649083875
+      },
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp36-paper-fhp96h-20261227-225651/seed_27182/checkpoints/latest.pt#1798544114733751",
+        "generation": "1798544114733751",
+        "size": 890221195,
+        "md5_base64": "GtAwRBIdMLkjp0Yw0VEWFw=="
+      }
+    },
+    "16180": {
+      "metadata_sha256": {
+        "experiment_metadata.json": "c57ef9ca248cd67bd8135582154ec7e114cf8690448f7e746cee79059613726b",
+        "cohort.json": "81e5147a7c2fa27ac8ca9635f1d81b7d4b9f7efca259979042a9203f1cbae4c5",
+        "reference_verification.json": "aff4a3810a5178338970aabaa94b25b324330d7aa294433a11daf69b4020f799",
+        "analysis/continuation_summary.json": "a4d489e290bf69816f5f17de43fe06a01b5d6808c06f78cd69e103d1b62ab2de",
+        "checkpoint_curves.csv": "550d60697eee0dbbffe747d1ed48824eb1cc53580c05e8d4a2a8c6396fc16e3c",
+        "analysis/iteration_metrics.csv": "22c2c46651feb8b7b28150193c956f241ae65c9b03e85b16a518357d93e614f6",
+        "resource_usage.txt": "7f4aa3f91961ad5809d46b01edc4b8f90cd81213f63268f1a2e3369c508e9527",
+        "parent_manifest.json": "06442216dd19237edcadbfcb364625cc2b1d4d7ebbe3dd746c0695d68bb6864c",
+        "analysis/training_summary.json": "e9977817b28f5a620e6ff598c5d4335baa93877276b68563a318a87ed9d4bd33",
+        "cloud_run_claim.json": "b12f9efbf9ff83af1207195a228a9cb655b9149e3e629f596e40d6676c88b853",
+        "continuation_origin.json": "f5d768556769c95513c3848d39e358b0cd4fcd60adf178d308a6bbfe3552482e",
+        "environment_requirements.txt": "a3e72f4274f9a2e85bed378b28dc5fb3f30318ea216b60836abe71dda7b873e6",
+        "parent_reference/resource_usage.txt": "703b7d98ec7c9d5abed3c513995d68c35993e0fb9b3ba8ad5e62bbb14a85beee",
+        "parent_reference/parent_reference/resource_usage.txt": "39d9ca87bca6c925f4bdfd5bcf49252a20dd904ef08a13897c96b245e86d32c5"
+      },
+      "endpoint": {
+        "iteration": 182,
+        "nodes_touched": 79806631,
+        "active_training_seconds": 347537.55637454096,
+        "policy_fitting_seconds": 173476.234221864,
+        "exploitability": 0.07715852020319261,
+        "resume_count": 2,
+        "requested_training_hours": 96.37315936409502
+      },
+      "checkpoint": {
+        "uri": "gs://praxis-citron-391817-leduc-poker-results/exp36-paper-fhp96h-20261227-225651/seed_16180/checkpoints/latest.pt#1798543332448208",
+        "generation": "1798543332448208",
+        "size": 940018699,
+        "md5_base64": "qTwPp7zYbgVnyge+M2jxMg=="
+      }
+    }
+  }
+}

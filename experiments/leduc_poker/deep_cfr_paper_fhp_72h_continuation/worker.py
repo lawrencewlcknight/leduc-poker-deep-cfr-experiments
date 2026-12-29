@@ -61,7 +61,8 @@ def validate_state(payload, seed, cohort, endpoint, *, fresh):
             or state["provenance"]["git_commit"] != cohort["original_commit"]
             or state["provenance"]["source_sha256"] != cohort["source_sha256"]):
         raise ValueError("Checkpoint runtime, threads or source identity differs from the reference")
-    parent_hours = cohort.get("parent_training_hours", 36)
+    # From Experiment 36 onwards each saved learner has its own stop budget.
+    parent_hours = endpoint.get("requested_training_hours", cohort.get("parent_training_hours", 36))
     parent_resumes = endpoint.get("resume_count", 0)
     target = training_target(cohort, seed)
     if "additional_active_hours" in cohort:
@@ -180,10 +181,14 @@ def report(output, seed, manifest):
     # Experiment 35 used a fixed 72-hour target and its original reporting grid.
     experiment, parent_hours, target, hours = 35, 36, 72, (36, 48, 60, 66, 72)
     rows = read_curve(output / "checkpoint_curves.csv", seed)
-    if manifest["parent_experiment_id"] == 35:
+    original = None
+    parent_id = manifest["parent_experiment_id"]
+    if parent_id in (35, 36):
         cohort = read_json(output / "cohort.json")
         claim = read_json(output / "cloud_run_claim.json")
-        if (cohort["experiment_id"] != 36 or cohort["parent_run_id"] != manifest["parent_run_id"]
+        if (cohort["experiment_id"] != {35: 36, 36: 38}[parent_id]
+                or cohort["parent_experiment_id"] != parent_id
+                or cohort["parent_run_id"] != manifest["parent_run_id"]
                 or claim != claim_for(cohort, seed, claim["run_id"])):
             raise ValueError("Wrong continuation identity")
         experiment, parent_hours = cohort["experiment_id"], cohort["parent_training_hours"]
@@ -206,8 +211,12 @@ def report(output, seed, manifest):
     if not math.isclose(rows[-1]["exploitability"], summary["exploitability"], abs_tol=1e-12):
         raise ValueError("Endpoint does not match the final policy")
     milestones = {str(h): next(row for row in rows if row["training_hours"] >= h) for h in hours}
-    initial = milestones[str(parent_hours)]
+    # A seed may have crossed the nominal milestone before completing its budget.
+    initial = original[-1] if original else milestones[str(parent_hours)]
     if (initial["iteration"] != parent["iteration"]
+            or (original and (initial["nodes_touched"] != parent["nodes_touched"]
+                              or not math.isclose(initial["training_hours"] * 3600,
+                                                  parent["active_training_seconds"], abs_tol=1e-6)))
             or not math.isclose(initial["exploitability"], parent["exploitability"], abs_tol=1e-12)):
         raise ValueError(f"The original {parent_hours}-hour policy was not retained")
     result = {"experiment_id": experiment, "seed": seed, "status": "complete",
@@ -217,9 +226,11 @@ def report(output, seed, manifest):
               "additional_policy_fitting_hours": (summary["policy_fitting_seconds"]-parent["policy_fitting_seconds"])/3600,
               "metric": "Exact NashConv/2 in native Leduc ante units",
               "selection": "First checkpoint crossing each threshold; final scheduled policy is primary"}
-    if experiment == 36:
+    if original:
         result["run_id"] = claim["run_id"]
         result["source_manifest_sha256"] = cohort["source_manifest_sha256"]
+    if experiment == 38:
+        result["parent_endpoint"] = initial
     write_json(output / "analysis/continuation_summary.json", result)
     return result
 

@@ -19,7 +19,7 @@ from gcp.deep_cfr_paper_fhp_36h_batch import parse_seeds
 
 
 def build_job(args, *, stage=config):
-    """Build either continuation using the same pinned reference bootstrap."""
+    """Build a continuation using the pinned reference bootstrap."""
     parent = stage.parent
     prefix = f"exp{stage.EXPERIMENT_ID}"
     seeds = stage.SEEDS if args.seeds is None else args.seeds

@@ -175,7 +175,8 @@ include the explicit project and region flags.
 │       ├── deep_cfr_paper_fhp_36h_additional_seeds/   # Experiment 34
 │       ├── deep_cfr_paper_fhp_72h_continuation/      # Experiment 35
 │       ├── deep_cfr_paper_fhp_96h_continuation/      # Experiment 36
-│       └── deep_cfr_selected_60h_continuation/       # Experiment 37
+│       ├── deep_cfr_selected_60h_continuation/       # Experiment 37
+│       └── deep_cfr_paper_fhp_120h_continuation/     # Experiment 38
 ├── tests/                                            # pytest suite
 ├── docs/
 │   └── OUTPUT_CONVENTIONS.md                         # Naming + layout contract
@@ -579,6 +580,16 @@ two paid Batch jobs with five VMs each. The launcher prints both job IDs.
 Run without `--submit` to generate the files offline. Each invocation
 generates new timestamped IDs. If only one job starts, check both IDs and
 submit only the missing job using the saved configuration.
+
+### 38. Continue the paper-derived Leduc Deep CFR learners to 120 active hours
+
+[`experiments/leduc_poker/deep_cfr_paper_fhp_120h_continuation/`](experiments/leduc_poker/deep_cfr_paper_fhp_120h_continuation/README.md)
+
+Each of the five Experiment 36 learners resumes from its final checkpoint
+for another 24 active hours on a separate `n2-standard-4` VM in Praxis /
+`us-central1`. Results go to a new prefix in `europe-west1`. The analysis
+compares the saved and final policies for each seed and separately reports
+the change between the 96- and 120-hour milestones.
 
 ## Setup
 
