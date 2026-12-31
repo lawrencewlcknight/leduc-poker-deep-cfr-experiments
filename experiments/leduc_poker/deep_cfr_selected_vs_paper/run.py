@@ -27,6 +27,7 @@ from experiments.leduc_poker.deep_cfr_paper_fhp_36h.run import (
     write_json,
 )
 
+from . import sampled
 from .analysis import play, plot_returns, summarise
 from .config import EXPERIMENT_ID, HOURS, PAPER, SEEDS, SELECTED, SOURCE_FILE, sources
 
@@ -69,7 +70,10 @@ def prepare(game, path, row, output):
     return tabular, check
 
 
-def run(inputs, output, seeds=SEEDS, *, fetch=False):
+def run(inputs, output, seeds=SEEDS, *, fetch=False, mode="exact",
+        pairs_per_match=sampled.PAIRS_PER_MATCH, match_seed=sampled.MATCH_SEED):
+    if mode not in ("sampled", "exact"):
+        raise ValueError("Choose sampled or exact play")
     if not seeds or len(set(seeds)) != len(seeds) or not set(seeds) <= set(SEEDS):
         raise ValueError(f"Provide distinct seed labels from {SEEDS}")
     records = [r for r in sources() if r["seed"] in seeds]
@@ -94,20 +98,33 @@ def run(inputs, output, seeds=SEEDS, *, fetch=False):
                  *key, row["iteration"], check["exploitability"])
     write_csv(analysis / "policy_checks.csv", checks)
 
-    rows = play(game, policies, seeds)
-    result = summarise(rows, seeds)
-    write_csv(analysis / "head_to_head.csv", rows)
-    plot_returns(rows, seeds, analysis / "head_to_head.png")
     config = dict(experiment_id=EXPERIMENT_ID, game_name="leduc_poker",
                   selected_solver_hours=HOURS[SELECTED], paper_active_hours=HOURS[PAPER],
                   source_manifest_sha256=sha256(SOURCE_FILE))
+    if mode == "sampled":
+        config.update(mode=mode, pairs_per_match=pairs_per_match, match_seed=match_seed,
+                      block_size=sampled.BLOCK_SIZE, rng="NumPy PCG64")
+        method = "Sampled hands with duplicate deals, shared action draws and exchanged seats"
+        rows, blocks, examples = sampled.play(game, policies, seeds, pairs_per_match, match_seed)
+        write_csv(analysis / "match_blocks.csv", blocks)
+        write_csv(analysis / "sample_hands.csv", examples)
+        result = summarise(rows, seeds)
+        result.update(sampled.match_totals(rows))
+        LOG.info("%d sampled hands, %d duplicate pairs, net %d antes",
+                 result["hands"], result["pairs"], result["net_antes"])
+    else:
+        method = "Exact OpenSpiel expected return averaged over both seats"
+        rows = play(game, policies, seeds)
+        result = summarise(rows, seeds)
+    write_csv(analysis / "head_to_head.csv", rows)
+    plot_returns(rows, seeds, analysis / "head_to_head.png", sampled=mode == "sampled")
     write_experiment_metadata(
         output, config=config, seeds=seeds, completed_seeds=seeds,
         extra=dict(status="complete", python=sys.version.split()[0],
                    versions={pkg: version(pkg) for pkg in ("open_spiel", "torch", "numpy")}),
     )
     summary = dict(**config, seeds=list(seeds), full_comparison=set(seeds) == set(SEEDS),
-                   method="Exact OpenSpiel expected return averaged over both seats",
+                   method=method,
                    units="antes per hand, positive for the selected configuration (A)", **result)
     write_json(output / "aggregate_summary.json", summary)
     LOG.info("Selected vs paper-derived: %+.8f antes/hand, %d positive pairings of %d",
@@ -119,6 +136,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inputs", type=Path, default=Path("outputs/exp40-inputs"))
     parser.add_argument("--fetch", action="store_true", help="Download missing pinned policies from GCS")
+    parser.add_argument("--mode", choices=("exact", "sampled"), default="exact")
+    parser.add_argument("--pairs-per-match", type=int, help="Deals per seed pairing, each played twice")
+    parser.add_argument("--match-seed", type=int, help="Random seed for sampled play")
     dest = parser.add_mutually_exclusive_group()
     dest.add_argument("--output-root", type=Path, default=Path("outputs"))
     dest.add_argument("--run-dir", "--output", type=Path, help="Use a fresh or empty directory")
@@ -126,12 +146,17 @@ def main():
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
     seeds = tuple(map(int, args.seeds.split(",")))
-    output = args.run_dir or create_run_dir(args.output_root, "exp40-deep-cfr-h2h")
+    if args.mode == "exact" and (args.pairs_per_match is not None or args.match_seed is not None):
+        parser.error("Use --mode sampled to specify a hand budget or random seed")
+    options = {k: v for k, v in vars(args).items() if k in ("pairs_per_match", "match_seed")
+               and v is not None}
+    name = "exp40-deep-cfr-sampled" if args.mode == "sampled" else "exp40-deep-cfr-h2h"
+    output = args.run_dir or create_run_dir(args.output_root, name)
     if output.exists() and any(output.iterdir()):
         parser.error(f"Refusing to overwrite results in {output}")
     configure_run_logging(output, verbose=args.verbose)
     LOG.info("Writing results to %s", output)
-    run(args.inputs, output, seeds, fetch=args.fetch)
+    run(args.inputs, output, seeds, fetch=args.fetch, mode=args.mode, **options)
 
 
 if __name__ == "__main__":

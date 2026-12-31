@@ -49,7 +49,7 @@ def summarise(rows, seeds):
     )
 
 
-def plot_returns(rows, seeds, path):
+def plot_returns(rows, seeds, path, *, sampled=False):
     """Annotate every signed return and the averages over opposing policies."""
     from deep_cfr_poker.plotting import format_chart_title
     from matplotlib import pyplot as plt
@@ -65,7 +65,9 @@ def plot_returns(rows, seeds, path):
     fig.subplots_adjust(left=.16, right=.98, top=.71, bottom=.11)
     fig.text(.50, .936, format_chart_title("Head-to-head returns", game_name="leduc_poker"),
              fontsize=17, weight="bold", ha="center", color="#132f40")
-    fig.text(.50, .877, "Expected return to the selected policy in antes per hand, averaged over both seats",
+    subtitle = (f"Selected policy return in antes per hand over {sum(r['hands'] for r in rows):,} sampled hands"
+                if sampled else "Expected return to the selected policy in antes per hand, averaged over both seats")
+    fig.text(.50, .877, subtitle,
              fontsize=11, ha="center", color="#405567")
     ax.axis("off")
     ax.set_xlim(-.5, n + .5)

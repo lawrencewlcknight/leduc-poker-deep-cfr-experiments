@@ -1,1 +1,1 @@
-"""Exact play between the selected and paper-derived Deep CFR policies in Leduc."""
+"""Sampled and exact play between selected and paper-derived Deep CFR policies in Leduc."""

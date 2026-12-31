@@ -1,4 +1,4 @@
-"""Offline checks for the two Leduc benchmarks and the exact seed comparison."""
+"""Offline checks for exact and sampled comparisons of the two Leduc benchmarks."""
 
 import statistics
 import tempfile
@@ -7,6 +7,7 @@ from itertools import product
 from pathlib import Path
 from unittest.mock import patch
 
+import numpy as np
 import pyspiel
 from open_spiel.python import policy
 
@@ -15,7 +16,7 @@ from experiments.leduc_poker.deep_cfr_paper_fhp_36h.run import (
     save_policy_table,
     sha256,
 )
-from experiments.leduc_poker.deep_cfr_selected_vs_paper import analysis, config, run
+from experiments.leduc_poker.deep_cfr_selected_vs_paper import analysis, config, run, sampled
 
 
 class SelectedVsPaperTest(unittest.TestCase):
@@ -90,3 +91,58 @@ class SelectedVsPaperTest(unittest.TestCase):
                     run.run(path, path, seeds)
             with self.assertRaisesRegex(FileNotFoundError, "10 policies"):
                 run.run(path, path)
+
+
+class DuplicateHandsTest(unittest.TestCase):
+    def setUp(self):
+        self.game = pyspiel.load_game("leduc_poker")
+        self.a = policy.TabularPolicy(self.game)
+        self.b = policy.TabularPolicy(self.game)
+        # A distinct stochastic opponent with nonuniform legal-action probabilities.
+        weights = self.b.action_probability_array
+        weights *= np.random.default_rng(725).uniform(.1, 1, weights.shape)
+        weights /= weights.sum(axis=1, keepdims=True)
+        self.policies = {(config.SELECTED, 1234): self.a, (config.PAPER, 1234): self.b}
+
+    def test_all_deals_against_open_spiel_in_both_seats(self):
+        hands = sampled.LeducHands(self.game)
+        self.assertEqual(len(set(hands.deals)), 120)
+        self.assertTrue(all(len(set(cards)) == 3 for cards in hands.deals))
+        uniform = np.random.default_rng(409).random((hands.depth, 120))
+        for first, second in ((self.a, self.b), (self.b, self.a)):
+            table = np.where(hands.player[:, None] == 0,
+                             hands.thresholds(first), hands.thresholds(second))
+            batch = hands.play(table, np.arange(120), uniform)
+            direct = [sampled.replay(self.game, [first, second], cards, uniform[:, k])[0][0]
+                      for k, cards in enumerate(hands.deals)]
+            np.testing.assert_array_equal(batch, direct)
+
+    def test_self_play_cancels_and_partial_block_counts(self):
+        self.policies[config.PAPER, 1234] = self.a
+        n = sampled.BLOCK_SIZE + 7
+        rows, blocks, _ = sampled.play(self.game, self.policies, [1234], n, 100)
+        self.assertEqual([b["pairs"] for b in blocks], [sampled.BLOCK_SIZE, 7])
+        totals = sampled.match_totals(rows)
+        self.assertEqual(totals["hands"], 2 * n)
+        self.assertEqual(totals["hands_won"], totals["hands_lost"])
+        self.assertEqual(totals["net_antes"], 0)
+        self.assertEqual(totals["deal_se"], 0)
+
+    def test_count_and_standard_error_against_individual_hands(self):
+        n = 500
+        rows, _, _ = sampled.play(self.game, self.policies, [1234], n, 812)
+        hands = sampled.LeducHands(self.game)
+        deals, u = sampled.draws(812, 1234, 1234, 0, n, hands)
+        payoffs = []
+        for k, deal in enumerate(deals):
+            pair = [sampled.replay(self.game, order, hands.deals[deal], u[:, k])[0][seat]
+                    for seat, order in enumerate(((self.a, self.b), (self.b, self.a)))]
+            payoffs.append(pair)
+        pairs = np.array(payoffs)
+        self.assertEqual(rows[0]["hands_won"], int((pairs > 0).sum()))
+        self.assertEqual(rows[0]["hands_lost"], int((pairs < 0).sum()))
+        self.assertEqual(rows[0]["hands_tied"], int((pairs == 0).sum()))
+        self.assertAlmostEqual(rows[0]["A_EV_seat_averaged"], pairs.mean())
+        self.assertAlmostEqual(rows[0]["deal_se"], pairs.mean(axis=1).std(ddof=1) / np.sqrt(n))
+        with self.assertRaises(ValueError):
+            sampled.play(self.game, self.policies, [1234], 0, 812)

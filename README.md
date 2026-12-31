@@ -602,9 +602,9 @@ evaluates the three 36-hour configurations in both seats across all seed pairing
 
 [The Deep CFR comparison](experiments/leduc_poker/deep_cfr_selected_vs_paper/README.md)
 plays the five selected 48-hour policies against the five paper-derived
-120-hour policies. OpenSpiel computes exact returns for all 25 pairs in
-both seats. Run `python3 -m experiments.leduc_poker.deep_cfr_selected_vs_paper.run --fetch`
-to download the ten small policy files and evaluate them locally.
+120-hour policies. For 50 million sampled hands across all 25 seed
+pairings, run `python3 -m experiments.leduc_poker.deep_cfr_selected_vs_paper.run --mode sampled --fetch`.
+Use `--mode exact` for the separate game-tree comparison.
 
 ## Setup
 
