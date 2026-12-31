@@ -1,0 +1,112 @@
+[
+  {
+    "experiment": 37,
+    "seed": 1234,
+    "iteration": 12700,
+    "nodes_touched": 179512292,
+    "training_hours": 48.0025273451314,
+    "exploitability": 0.04497983085747362,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp37-selected60h-20261227-225651/train/seed_1234/snapshots/seed_1234_iter_12700_snapshot.pt#1798455655018516",
+    "sha256": "18cff40856fdb76ea9b622d1e0dc28cdcd8ba6b8c03f765282ba281aa25f6b06",
+    "size_bytes": 14173
+  },
+  {
+    "experiment": 37,
+    "seed": 2025,
+    "iteration": 12250,
+    "nodes_touched": 173768794,
+    "training_hours": 48.12089483622971,
+    "exploitability": 0.05517232346285085,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp37-selected60h-20261227-225651/train/seed_2025/snapshots/seed_2025_iter_12250_snapshot.pt#1798456148968324",
+    "sha256": "839d921212c6c4cdae266c84e7166bbd82bae0741f9cdac8b9999e66cb8dae53",
+    "size_bytes": 14173
+  },
+  {
+    "experiment": 37,
+    "seed": 31415,
+    "iteration": 12250,
+    "nodes_touched": 173001476,
+    "training_hours": 48.0552861822478,
+    "exploitability": 0.05170836098567548,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp37-selected60h-20261227-225651/train/seed_31415/snapshots/seed_31415_iter_12250_snapshot.pt#1798455727706983",
+    "sha256": "67a19945e73931ad627b29262fd22995b2b21a37a7b42e0a63933a9bf69fbfeb",
+    "size_bytes": 14185
+  },
+  {
+    "experiment": 37,
+    "seed": 27182,
+    "iteration": 11900,
+    "nodes_touched": 168553297,
+    "training_hours": 48.109651251968934,
+    "exploitability": 0.05043751351691844,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp37-selected60h-20261227-225651/train/seed_27182/snapshots/seed_27182_iter_11900_snapshot.pt#1798456125754376",
+    "sha256": "06ae2808319d37e79f1a99681f320658a14453ead3a84ed0eecdde51f8abb7e3",
+    "size_bytes": 14185
+  },
+  {
+    "experiment": 37,
+    "seed": 16180,
+    "iteration": 13150,
+    "nodes_touched": 186279571,
+    "training_hours": 48.11948235290835,
+    "exploitability": 0.05537620761635795,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp37-selected60h-20261227-225651/train/seed_16180/snapshots/seed_16180_iter_13150_snapshot.pt#1798456092189037",
+    "sha256": "24837efcc46e41ec9b8d25b8f71b74a9b29e57865adb6c856dbdc4ba79bd3a6a",
+    "size_bytes": 14185
+  },
+  {
+    "experiment": 38,
+    "seed": 1234,
+    "iteration": 226,
+    "nodes_touched": 98789326,
+    "training_hours": 120.34926138999975,
+    "exploitability": 0.07400501607756753,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp38-paper-fhp120h-20261229-185324/seed_1234/policy_tables/seed_1234_iter_226.json#1798702005384978",
+    "sha256": "f5cfe94e1e05ab87258ae721712b5d41bc3701f4132daa039bab345bfa2214dd",
+    "size_bytes": 178974
+  },
+  {
+    "experiment": 38,
+    "seed": 2025,
+    "iteration": 227,
+    "nodes_touched": 99592859,
+    "training_hours": 120.22106278326726,
+    "exploitability": 0.07082312628518747,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp38-paper-fhp120h-20261229-185324/seed_2025/policy_tables/seed_2025_iter_227.json#1798699920160242",
+    "sha256": "6658a4201c6646f722f66630af8b827e035ebbdf43169e3e63f48d3df4555976",
+    "size_bytes": 178935
+  },
+  {
+    "experiment": 38,
+    "seed": 31415,
+    "iteration": 222,
+    "nodes_touched": 97336346,
+    "training_hours": 120.34868756812868,
+    "exploitability": 0.06464469802516376,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp38-paper-fhp120h-20261229-185324/seed_31415/policy_tables/seed_31415_iter_222.json#1798700127005938",
+    "sha256": "a620e134a3b3f28e6811c1e221d8e91b7de31e5a432723c15c648038010a4061",
+    "size_bytes": 178983
+  },
+  {
+    "experiment": 38,
+    "seed": 27182,
+    "iteration": 215,
+    "nodes_touched": 94203526,
+    "training_hours": 120.12151326995256,
+    "exploitability": 0.061319942515425344,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp38-paper-fhp120h-20261229-185324/seed_27182/policy_tables/seed_27182_iter_215.json#1798702059962129",
+    "sha256": "0c1c3810bd281270a69fa4383efd1dbab14ff3bfc03cb269b6da94c4247cb130",
+    "size_bytes": 178911
+  },
+  {
+    "experiment": 38,
+    "seed": 16180,
+    "iteration": 225,
+    "nodes_touched": 98948211,
+    "training_hours": 120.29286725392387,
+    "exploitability": 0.07070929626453049,
+    "uri": "gs://praxis-citron-391817-leduc-poker-results/exp38-paper-fhp120h-20261229-185324/seed_16180/policy_tables/seed_16180_iter_225.json#1798702277163201",
+    "sha256": "affe1cee0b73fb9b205b1bced7fcafca06823d7e1c95d8c56b032c4b6431d1d5",
+    "size_bytes": 179010
+  }
+]

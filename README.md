@@ -176,7 +176,9 @@ include the explicit project and region flags.
 │       ├── deep_cfr_paper_fhp_72h_continuation/      # Experiment 35
 │       ├── deep_cfr_paper_fhp_96h_continuation/      # Experiment 36
 │       ├── deep_cfr_selected_60h_continuation/       # Experiment 37
-│       └── deep_cfr_paper_fhp_120h_continuation/     # Experiment 38
+│       ├── deep_cfr_paper_fhp_120h_continuation/     # Experiment 38
+│       ├── single_deep_cfr_head_to_head/             # Experiment 39
+│       └── deep_cfr_selected_vs_paper/               # Experiment 40
 ├── tests/                                            # pytest suite
 ├── docs/
 │   └── OUTPUT_CONVENTIONS.md                         # Naming + layout contract
@@ -590,6 +592,19 @@ for another 24 active hours on a separate `n2-standard-4` VM in Praxis /
 `us-central1`. Results go to a new prefix in `europe-west1`. The analysis
 compares the saved and final policies for each seed and separately reports
 the change between the 96- and 120-hour milestones.
+
+### 39. Compare the three SD-CFR configurations in Leduc
+
+[The SD-CFR comparison](experiments/leduc_poker/single_deep_cfr_head_to_head/README.md)
+evaluates the three 36-hour configurations in both seats across all seed pairings.
+
+### 40. Compare the selected and paper-derived Deep CFR policies in Leduc
+
+[The Deep CFR comparison](experiments/leduc_poker/deep_cfr_selected_vs_paper/README.md)
+plays the five selected 48-hour policies against the five paper-derived
+120-hour policies. OpenSpiel computes exact returns for all 25 pairs in
+both seats. Run `python3 -m experiments.leduc_poker.deep_cfr_selected_vs_paper.run --fetch`
+to download the ten small policy files and evaluate them locally.
 
 ## Setup
 
